@@ -32,6 +32,7 @@ export default async function Units({ searchParams }: { searchParams: Promise<Q>
             <label>Unit code (as in the Master Log)<input name="code" required placeholder="B12-05 Paradiso" /></label>
             <label>Project<select name="project_id" defaultValue=""><option value="">(new project, type below)</option>{(projects ?? []).map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
             <label>New project name<input name="new_project" placeholder="only if not in the list" /></label>
+            <label>New project area (MCW numbers)<select name="new_project_area" defaultValue=""><option value="">choose</option><option value="DE">DE Desaru</option><option value="JB">JB Johor Bahru</option><option value="KL">KL Kuala Lumpur</option></select></label>
             <label>Owner<select name="owner_id" defaultValue=""><option value="">(new owner, type below)</option>{(owners ?? []).map(o => <option key={o.id} value={o.id}>{o.display_name}</option>)}</select></label>
             <label>New owner full name<input name="new_owner" placeholder="as in the SPA / IC" /></label>
             <label>Owner email<input name="owner_email" type="email" /></label>

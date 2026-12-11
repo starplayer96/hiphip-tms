@@ -1,1 +1,1 @@
-{ "name": "hiphip-tms-tests", "private": true, "type": "module", "scripts": { "test": "node test_db.mjs && node test_stage1.mjs && node test_access.mjs && node test_tnb.mjs" }, "dependencies": { "@electric-sql/pglite": "0.2.17" } }
+{ "name": "hiphip-tms-tests", "private": true, "type": "module", "scripts": { "test": "node test_db.mjs && node test_stage1.mjs && node test_access.mjs && node test_tnb.mjs && node test_repairs.mjs" }, "dependencies": { "@electric-sql/pglite": "0.2.17" } }

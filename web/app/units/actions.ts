@@ -31,7 +31,9 @@ export async function addUnit(form: FormData) {
   let projectId = num(form, 'project_id');
   const newProject = s(form, 'new_project');
   if (!projectId && newProject) {
-    const { data, error } = await db.from('project').insert({ name: newProject }).select('id').single();
+    const area = s(form, 'new_project_area');
+    if (!['DE', 'JB', 'KL'].includes(area)) go('/units', { err: 'Choose the new project area (DE, JB or KL): it goes in the MCW invoice number.' });
+    const { data, error } = await db.from('project').insert({ name: newProject, mcw_area: area }).select('id').single();
     if (error) go('/units', { err: `Project: ${error.message}` });
     projectId = data!.id;
   }

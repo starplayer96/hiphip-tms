@@ -4,7 +4,7 @@ Do these only after Michelle says go. Nothing here has been run yet.
 
 ## 1. Supabase (database and sign-in)
 1. Create a Supabase project under the Hip Hip account, region **Southeast Asia (Singapore)**, Pro plan.
-2. SQL editor: run the files in `supabase/migrations/` in order (0001 to 0008).
+2. SQL editor: run the files in `supabase/migrations/` in order (0001 to 0011).
 3. Load the starting data: `supabase/seed/master_log_seed.sql`, then `supabase/seed/data_check_answers.sql` (built by `scripts/apply_data_check.py` from Kelly's answered data check and the confirmed bank-line payers). Re-run both scripts with the latest sheets first. Then run `supabase/seed/after_seed.sql` (JMB supplier codes).
 4. Add the staff list: `insert into app_user(email, full_name, role) values ('kelly@…','Kelly','admin'), …;`
    Roles: `admin` (approve, close month), `accounts` (import, tick, split, TMS, build statements), `cs`, `site` (read only for now).
