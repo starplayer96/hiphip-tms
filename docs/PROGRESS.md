@@ -3,6 +3,13 @@
 Plan: Stage 1 core ready for January 2027 month-end (end Jan) · Stage 2 operations (Feb) · Stage 3 WhatsApp (Mar) · Stage 4 SQL Account API + slip reading (Apr).
 January 2027 runs on the existing Google Sheet in parallel.
 
+## 11 Dec 2026 (late night) – Database live on Supabase
+- Supabase project **hiphip-tms** created in Singapore (Free plan for now; upgrade to Pro before go-live on 1 Jan 2027).
+- Migrations 0001 to 0005 applied. 0005 is new: it stops signed-out visitors calling the staff-role and audit functions (from the Supabase security check).
+- Starting data loaded and counted: 26 projects, 58 owners, 82 units, 59 rooms, 59 tenants, 60 tenancies, 212 Master Log history lines, 82 TMS rates, 70 owner SQL codes, 18 rent codes, 41 confirmed bank payers, 25 ignored TNB accounts, JMB supplier codes for 8 buildings.
+- Vercel project created by the user from the GitHub repo (root `web/`). Next: add the two Supabase settings in Vercel, Singapore region, redeploy, then set the sign-in address in Supabase, add the staff list and invite staff.
+- Remaining Supabase security notes are low risk (functions without a fixed search path); to tidy later.
+
 ## 11 Dec 2026 (late night) – SQL Account receipts and payment vouchers
 - Read Kelly's "May-Oct 2026 SQL Import (2025 method) v6.9" (now shared) and built the payment export to match it. Month-end step 6 downloads one CSV per SQL import screen, for the bank lines posted that month, in the v6.9 order and with its exact columns:
   1. Customer Payment (OR): rent, deposits and other money from tenants, on the **owner's** 300- code (tenants never get a code). Description "Payment Received From Tenant (name) - Rental <unit> [bank ref …]".

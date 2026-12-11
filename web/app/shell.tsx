@@ -13,7 +13,7 @@ export function Shell({ staff, title, actions, children }: { staff: Staff; title
           <Link href="/statements">Owner statements</Link>
           <Link href="/month-end">Month-end</Link>
         </nav>
-        <div className="who">{staff.full_name} · {staff.role}<br /><a href="/auth/signout" style={{ color: '#e9f3ee' }}>Sign out</a></div>
+        <div className="who">{staff.full_name} · {staff.role}<br /><a href="/password" style={{ color: '#e9f3ee' }}>Change password</a> · <a href="/auth/signout" style={{ color: '#e9f3ee' }}>Sign out</a></div>
       </aside>
       <main className="main">
         <div className="top"><h1>{title}</h1><div className="row">{actions}</div></div>
