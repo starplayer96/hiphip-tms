@@ -1,13 +1,13 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { requireStaff } from '@/lib/supabase/server';
+import { requireRole, ACCOUNTING } from '@/lib/supabase/server';
 import { loadStatement } from '@/lib/statement';
 import { Shell } from '../../../shell';
 import { rm, ddmmyy, monthName } from '@/lib/format';
 
 export default async function StatementView({ params }: { params: Promise<{ unit: string; period: string }> }) {
   const { unit, period } = await params;
-  const { db, staff } = await requireStaff();
+  const { db, staff } = await requireRole(ACCOUNTING);
   const s = await loadStatement(db, Number(unit), period);
   if (!s) notFound();
   return (

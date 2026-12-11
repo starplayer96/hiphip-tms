@@ -33,3 +33,12 @@ export async function requireRole(roles: Staff['role'][]) {
   if (!roles.includes(ctx.staff.role)) redirect('/?err=' + encodeURIComponent('That page is for the accounts team only.'));
   return ctx;
 }
+
+export type View = 'cs' | 'accounts';
+/** Which menu to show. CS and accounts get their own; an admin can switch between the two (cookie "view"). */
+export async function currentView(staff: Staff): Promise<View> {
+  if (staff.role === 'cs') return 'cs';
+  if (staff.role !== 'admin') return 'accounts';
+  const v = (await cookies()).get('view')?.value;
+  return v === 'cs' ? 'cs' : 'accounts';
+}

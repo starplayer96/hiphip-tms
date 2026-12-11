@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { requireStaff } from '@/lib/supabase/server';
 import { Shell, Flash } from '../../shell';
-import { addRoom, addTenancy, endTenancy } from '../actions';
+import { addRoom, addTenancy, endTenancy, editTenancy } from '../actions';
 import { rm, ddmmyy } from '@/lib/format';
 
 type Q = { ok?: string; err?: string };
@@ -20,12 +20,17 @@ export default async function Unit({ params, searchParams }: { params: Promise<{
   ]);
   const roomIds = (rooms ?? []).map(r => r.id);
   const { data: tens } = roomIds.length
-    ? await db.from('tenancy').select('*, tenant:tenant_id(full_name)').in('room_id', roomIds).order('start_date', { ascending: false })
+    ? await db.from('tenancy').select('*, tenant:tenant_id(full_name, email)').in('room_id', roomIds).order('start_date', { ascending: false })
     : { data: [] as any[] };
+  const tenantIds = (tens ?? []).map((t: any) => t.tenant_id).filter(Boolean);
+  // Contacts: only admin and Customer Service can read them (database rule); others get none.
+  const { data: contacts } = tenantIds.length ? await db.from('tenant_private').select('tenant_id, phone, ic_passport').in('tenant_id', tenantIds) : { data: [] as any[] };
+  const contact = (tid: number) => (contacts ?? []).find((c: any) => c.tenant_id === tid) as { phone: string | null; ic_passport: string | null } | undefined;
   const today = new Date().toISOString().slice(0, 10);
   const isRunning = (t: any) => !t.actual_move_out && (!t.end_date || t.end_date >= today || t.holdover_since);
   const roomName = (rid: number) => rooms?.find(r => r.id === rid)?.label ?? '';
   const admin = staff.role === 'admin';
+  const canTen = admin || staff.role === 'cs';
   const unit = u as any;
   const rule = rules?.[0];
 
@@ -44,16 +49,18 @@ export default async function Unit({ params, searchParams }: { params: Promise<{
       <div className="card">
         <h2>Tenancies</h2>
         <table>
-          <thead><tr><th>Tenancy</th><th>Room</th><th>Tenant</th><th>Start</th><th>End</th><th className="n">Rent</th><th className="n">Deposit</th><th>Status</th>{admin && <th>Move out</th>}</tr></thead>
+          <thead><tr><th>Tenancy</th><th>Room</th><th>Tenant</th><th>Start</th><th>End</th><th className="n">Rent</th><th className="n">Deposit</th><th>Status</th>{canTen && <th>Move out</th>}</tr></thead>
           <tbody>{(tens ?? []).map((t: any) => (
             <tr key={t.id}>
-              <td>{t.id}</td><td>{roomName(t.room_id)}</td><td>{t.tenant?.full_name}</td>
+              <td>{t.id}</td><td>{roomName(t.room_id)}</td><td>{t.tenant?.full_name}
+                {canTen && contact(t.tenant_id)?.phone && <div className="mute" style={{ fontSize: 12.5 }}>{contact(t.tenant_id)!.phone}</div>}
+                {t.reminders_paused && <span className="tag warn" title={t.reminder_pause_note ?? ''}>reminders paused</span>}</td>
               <td>{ddmmyy(t.start_date)}</td><td>{ddmmyy(t.end_date)}</td>
               <td className="n">{rm(t.agreed_rent)}</td><td className="n">{rm(Number(t.security_deposit) + Number(t.utility_deposit))}</td>
               <td>{t.actual_move_out ? <span className="tag">moved out {ddmmyy(t.actual_move_out)}</span>
                 : t.holdover_since ? <span className="tag warn">holdover</span>
                 : isRunning(t) ? <span className="tag">running</span> : <span className="tag warn">ended, no move-out date</span>}</td>
-              {admin && <td>{!t.actual_move_out && (
+              {canTen && <td>{!t.actual_move_out && (
                 <form action={endTenancy} className="row">
                   <input type="hidden" name="unit_id" value={uid} /><input type="hidden" name="tenancy_id" value={t.id} />
                   <input type="date" name="move_out" required /><button className="btn sm">End</button>
@@ -63,7 +70,32 @@ export default async function Unit({ params, searchParams }: { params: Promise<{
         </table>
       </div>
 
-      {admin && (
+      {canTen && (tens ?? []).filter((t: any) => !t.actual_move_out).map((t: any) => {
+        const c = contact(t.tenant_id);
+        return (
+          <details key={'e' + t.id} className="add card">
+            <summary>Edit {t.id} · {t.tenant?.full_name}</summary>
+            <form action={editTenancy} className="form">
+              <input type="hidden" name="unit_id" value={uid} /><input type="hidden" name="tenancy_id" value={t.id} />
+              <label>Tenant full name<input name="tenant_name" defaultValue={t.tenant?.full_name ?? ''} /></label>
+              <label>Tenant email<input name="tenant_email" type="email" defaultValue={t.tenant?.email ?? ''} /></label>
+              <label>Phone (private)<input name="phone" defaultValue={c?.phone ?? ''} /></label>
+              {admin && <label>IC / passport (private)<input name="ic_passport" defaultValue={c?.ic_passport ?? ''} /></label>}
+              <label>End date<input name="end_date" type="date" defaultValue={t.end_date ?? ''} /></label>
+              {admin && <label>Agreed rent RM / month<input name="agreed_rent" type="number" step="0.01" min="0" defaultValue={t.agreed_rent ?? ''} /></label>}
+              {admin && <label>Rent due day<input name="rent_due_day" type="number" min="1" max="28" defaultValue={t.rent_due_day} /></label>}
+              <label className="wide">Agreement link (Google Drive)<input name="agreement_url" type="url" defaultValue={t.agreement_url ?? ''} /></label>
+              <label className="wide">Notes<input name="notes" defaultValue={t.notes ?? ''} /></label>
+              <label style={{ display: 'flex', gap: 8, alignItems: 'center' }}><input type="checkbox" name="reminders_paused" defaultChecked={t.reminders_paused} style={{ minHeight: 0 }} /> Pause rent reminders</label>
+              <label>Why paused<input name="reminder_pause_note" defaultValue={t.reminder_pause_note ?? ''} placeholder="e.g. owner collecting directly" /></label>
+              <div><button className="btn pri">Save</button></div>
+            </form>
+            {!admin && <p className="note">Rent and deposit changes are done by an admin.</p>}
+          </details>
+        );
+      })}
+
+      {canTen && (
         <details className="add card" open={!tens?.length}>
           <summary>+ Add a tenancy agreement</summary>
           <form action={addTenancy} className="form">

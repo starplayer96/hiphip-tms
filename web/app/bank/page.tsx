@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { requireStaff } from '@/lib/supabase/server';
+import { requireRole, ACCOUNTING } from '@/lib/supabase/server';
 import { Shell, Flash } from '../shell';
 import { Upload } from './upload';
 import { tick, tickAll, setLine } from './actions';
@@ -12,7 +12,7 @@ type Q = { s?: keyof typeof TABS; m?: string; edit?: string; ok?: string; err?: 
 
 export default async function Bank({ searchParams }: { searchParams: Promise<Q> }) {
   const q = await searchParams;
-  const { db, staff } = await requireStaff();
+  const { db, staff } = await requireRole(ACCOUNTING);
   const tab = q.s && q.s in TABS ? q.s : 'attention';
   const qs = new URLSearchParams({ s: tab, ...(q.m ? { m: q.m } : {}) }).toString();
 

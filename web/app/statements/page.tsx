@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { requireStaff } from '@/lib/supabase/server';
+import { requireRole, ACCOUNTING } from '@/lib/supabase/server';
 import { Shell, Flash } from '../shell';
 import { approve } from './actions';
 import { partMonthNote } from '@/lib/statement';
@@ -8,7 +8,7 @@ import { rm, period, monthName, shiftMonth, thisMonth } from '@/lib/format';
 export default async function Statements({ searchParams }: { searchParams: Promise<{ p?: string; ok?: string; err?: string }> }) {
   const q = await searchParams;
   const p = period(q.p);
-  const { db, staff } = await requireStaff();
+  const { db, staff } = await requireRole(ACCOUNTING);
   const partNote = await partMonthNote(db, p);
   const { data } = await db.from('statement').select('*, unit:unit_id(code, owner:owner_id(display_name))').eq('period', p).order('unit_id');
   const rows = (data ?? []) as any[];

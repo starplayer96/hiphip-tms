@@ -13,6 +13,7 @@ a{color:var(--green2)}
 .brand{padding:0 20px 14px}.brand b{display:block;font-size:18px}.brand span{font-size:12.5px;opacity:.75}
 .nav a{display:block;padding:10px 20px;color:inherit;text-decoration:none;font-size:14.5px;border-left:3px solid transparent}
 .nav a:hover{background:#ffffff12}
+.switch{display:flex;margin:0 14px 12px;border:1px solid #ffffff40;border-radius:8px;overflow:hidden}.switch a{flex:1;text-align:center;padding:6px 4px;font-size:12.5px;color:inherit;text-decoration:none}.switch a.on{background:#ffffff26;font-weight:600}
 .who{padding:16px 20px;font-size:12.5px;opacity:.8}
 .main{padding:22px max(3vw,16px) 80px;max-width:1240px;width:100%}
 .top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}

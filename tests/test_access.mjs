@@ -24,8 +24,10 @@ await db.exec(`grant usage on schema public to authenticated, anon;
   grant all on all sequences in schema public to authenticated, anon;
   grant execute on all functions in schema public to authenticated, anon;`);
 await db.exec(read('supabase/migrations/0004_supabase_access.sql'));
+await db.exec(read('supabase/migrations/0007_cs_view.sql'));
 await db.exec(`insert into app_user(email, full_name, role) values ('kelly@test','Kelly','admin'),('acc@test','Accounts','accounts'),('cs@test','CS','cs');
-  insert into owner_private(owner_id, bank_account) values (1,'1234567890');`);
+  insert into owner_private(owner_id, bank_account) values (1,'1234567890');
+  insert into tenant_private(tenant_id, phone) values (1,'0123456789') on conflict (tenant_id) do update set phone = excluded.phone;`);
 
 const as = async email => db.exec(`reset role; set role authenticated; select set_config('request.jwt.claims', '${JSON.stringify({ email, role: 'authenticated' })}', false);`);
 const count = async t => Number((await db.query(`select count(*) n from ${t}`)).rows[0].n);
@@ -56,6 +58,19 @@ await as('kelly@test');
 ok((await err(`select close_month('2027-01-01','kelly')`))?.includes('Cannot close'), 'admin reaches the month-end checks');
 await db.exec('reset role');
 ok(Number((await db.query(`select count(*) n from audit_log where table_name='bank_line'`)).rows[0].n) >= 1, 'audit log written for the accounts user');
+
+console.log('Customer Service (0007)');
+await as('cs@test');
+ok(await count('tenant_private') >= 1, 'CS can see tenant phone numbers (to chase rent)');
+ok(await count('owner_private') === 0, 'CS cannot see owner bank details');
+ok((await db.query(`update tenancy set notes='called' where id=(select min(id) from tenancy)`)).affectedRows === 1, 'CS can edit a tenancy');
+ok((await db.query(`insert into contact_log(tenancy_id, kind, note, logged_by) values ((select min(id) from tenancy),'reminder','sent','cs@test')`)).affectedRows === 1, 'CS can log a reminder');
+ok(!!(await err(`insert into rent_due(tenancy_id, period, due_date, amount) values ((select min(id) from tenancy),'2031-01-01','2031-01-01',1)`)), 'CS cannot write rent due directly');
+await as('acc@test');
+ok(await count('tenant_private') === 0, 'accounts still cannot see tenant contacts');
+ok(!!(await err(`update tenancy set notes='x' where id=(select min(id) from tenancy)`)) || (await db.query(`update tenancy set notes='x' where id=(select min(id) from tenancy)`)).affectedRows === 0, 'accounts cannot edit tenancies');
+await db.exec('reset role');
+ok(Number((await db.query(`select count(*) n from audit_log where table_name='contact_log'`)).rows[0].n) === 1, 'audit log records the contact log entry');
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

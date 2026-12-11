@@ -8,6 +8,13 @@ const opt = (f: FormData, k: string) => s(f, k) || null;
 const num = (f: FormData, k: string) => (s(f, k) === '' ? null : Number(s(f, k).replace(/,/g, '')));
 const go = (path: string, msg: Record<string, string>): never => redirect(`${path}?${new URLSearchParams(msg)}`);
 
+/** Tenancy work: admin and Customer Service. */
+async function tenancyStaff(path: string) {
+  const ctx = await requireStaff();
+  if (ctx.staff.role !== 'admin' && ctx.staff.role !== 'cs') go(path, { err: 'Only admin and Customer Service can change tenancies.' });
+  return ctx;
+}
+
 async function adminOnly(path: string) {
   const ctx = await requireStaff();
   if (ctx.staff.role !== 'admin') go(path, { err: 'Only an admin can change units and tenancies.' });
@@ -81,7 +88,7 @@ export async function addRoom(form: FormData) {
 export async function addTenancy(form: FormData) {
   const unitId = Number(s(form, 'unit_id'));
   const path = `/units/${unitId}`;
-  const { db, staff } = await adminOnly(path);
+  const { db, staff } = await tenancyStaff(path);
   const roomId = Number(s(form, 'room_id'));
   const name = s(form, 'tenant_name');
   const rent = num(form, 'agreed_rent');
@@ -139,7 +146,7 @@ export async function addTenancy(form: FormData) {
 export async function endTenancy(form: FormData) {
   const unitId = Number(s(form, 'unit_id'));
   const path = `/units/${unitId}`;
-  const { db } = await adminOnly(path);
+  const { db } = await tenancyStaff(path);
   const id = s(form, 'tenancy_id');
   const out = s(form, 'move_out');
   if (!out) go(path, { err: 'Move-out date is required.' });
@@ -150,4 +157,37 @@ export async function endTenancy(form: FormData) {
   if (error) go(path, { err: error.message });
   revalidatePath(path);
   go(path, { ok: `${id} ended on ${out}. Refund the deposit from the bank lines when it is paid.` });
+}
+
+/** Edit a tenancy: dates, agreement link, notes, tenant contacts, reminder pause. Rent and deposits: admin only. */
+export async function editTenancy(form: FormData) {
+  const unitId = Number(s(form, 'unit_id'));
+  const path = `/units/${unitId}`;
+  const { db, staff } = await tenancyStaff(path);
+  const id = s(form, 'tenancy_id');
+  const { data: t } = await db.from('tenancy').select('tenant_id, start_date').eq('id', id).single();
+  if (!t) go(path, { err: `Tenancy ${id} not found.` });
+  const end = opt(form, 'end_date');
+  if (end && t!.start_date && end < t!.start_date) go(path, { err: 'End date is before the start date.' });
+  const change: Record<string, unknown> = {
+    end_date: end, agreement_url: opt(form, 'agreement_url'), notes: opt(form, 'notes'),
+    reminders_paused: !!form.get('reminders_paused'), reminder_pause_note: opt(form, 'reminder_pause_note'),
+  };
+  if (staff.role === 'admin') {
+    const rent = num(form, 'agreed_rent');
+    if (rent !== null) change.agreed_rent = rent;
+    const due = num(form, 'rent_due_day');
+    if (due !== null) change.rent_due_day = due;
+  }
+  const { error } = await db.from('tenancy').update(change).eq('id', id);
+  if (error) go(path, { err: error.message });
+  if (t!.tenant_id) {
+    const name = s(form, 'tenant_name');
+    const { error: e1 } = await db.from('tenant').update({ ...(name ? { full_name: name } : {}), email: opt(form, 'tenant_email') }).eq('id', t!.tenant_id);
+    if (e1) go(path, { err: `Tenant: ${e1.message}` });
+    const { error: e2 } = await db.from('tenant_private').upsert({ tenant_id: t!.tenant_id, phone: opt(form, 'phone'), ...(form.has('ic_passport') ? { ic_passport: opt(form, 'ic_passport') } : {}) });
+    if (e2) go(path, { err: `Contact: ${e2.message}` });
+  }
+  revalidatePath(path);
+  go(path, { ok: `${id} saved.` });
 }
