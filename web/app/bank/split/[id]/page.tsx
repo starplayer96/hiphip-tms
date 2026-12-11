@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { requireStaff } from '@/lib/supabase/server';
+import { requireRole, ACCOUNTING } from '@/lib/supabase/server';
 import { Shell } from '../../../shell';
 import { SplitForm } from './split-form';
 import { rm, ddmmyy } from '@/lib/format';
@@ -8,7 +8,7 @@ import { rm, ddmmyy } from '@/lib/format';
 export default async function Split({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ t?: string }> }) {
   const { id } = await params;
   const q = await searchParams;
-  const { db, staff } = await requireStaff();
+  const { db, staff } = await requireRole(ACCOUNTING);
   const { data: line } = await db.from('v_bank_queue').select('*').eq('id', Number(id)).maybeSingle();
   if (!line) notFound();
   const tenancy = q.t ?? line.tenancy_id ?? '';

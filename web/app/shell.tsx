@@ -13,7 +13,7 @@ export function Shell({ staff, title, actions, children }: { staff: Staff; title
           <Link href="/bank">Bank lines</Link>
           <Link href="/receipts">Receipts and arrears</Link>
           <Link href="/statements">Owner statements</Link>
-          <Link href="/month-end">Month-end</Link>
+          {(staff.role === 'admin' || staff.role === 'accounts') && <Link href="/month-end">Month-end</Link>}
         </nav>
         <div className="who">{staff.full_name} · {staff.role}<br /><a href="/password" style={{ color: '#e9f3ee' }}>Change password</a> · <a href="/auth/signout" style={{ color: '#e9f3ee' }}>Sign out</a></div>
       </aside>

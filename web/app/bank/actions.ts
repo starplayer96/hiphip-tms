@@ -1,13 +1,13 @@
 'use server';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
-import { requireStaff } from '@/lib/supabase/server';
+import { requireRole, ACCOUNTING } from '@/lib/supabase/server';
 import type { BankRow } from '@/lib/bank-file.mjs';
 
 const back = (q: string, msg: Record<string, string>) => redirect(`/bank?${new URLSearchParams({ ...Object.fromEntries(new URLSearchParams(q)), ...msg })}`);
 
 export async function importRows(fileName: string, rows: BankRow[]) {
-  const { db, staff } = await requireStaff();
+  const { db, staff } = await requireRole(ACCOUNTING);
   const { data, error } = await db.rpc('import_bank_lines', { p_file: fileName, p_by: staff.email, p_rows: rows });
   if (error) return { error: error.message };
   revalidatePath('/bank');
@@ -16,7 +16,7 @@ export async function importRows(fileName: string, rows: BankRow[]) {
 }
 
 export async function tick(form: FormData) {
-  const { db, staff } = await requireStaff();
+  const { db, staff } = await requireRole(ACCOUNTING);
   const q = String(form.get('q') || '');
   const { data, error } = await db.rpc('tick_bank_line', { p_line: Number(form.get('id')), p_by: staff.email });
   revalidatePath('/bank');
@@ -24,7 +24,7 @@ export async function tick(form: FormData) {
 }
 
 export async function tickAll(form: FormData) {
-  const { db, staff } = await requireStaff();
+  const { db, staff } = await requireRole(ACCOUNTING);
   const q = String(form.get('q') || '');
   const ids = String(form.get('ids') || '').split(',').filter(Boolean).map(Number);
   let done = 0; const failed: string[] = [];
@@ -37,7 +37,7 @@ export async function tickAll(form: FormData) {
 }
 
 export async function setLine(form: FormData) {
-  const { db } = await requireStaff();
+  const { db } = await requireRole(ACCOUNTING);
   const q = String(form.get('q') || '');
   const val = (k: string) => { const v = String(form.get(k) || '').trim(); return v === '' ? null : v; };
   const forMonth = val('for_period');

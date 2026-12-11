@@ -23,3 +23,13 @@ export async function requireStaff(): Promise<{ db: Awaited<ReturnType<typeof su
   if (!data) redirect('/login?e=not-staff');
   return { db, staff: data as Staff };
 }
+
+/** Accounting work (bank posting, month-end, SQL exports, statements approval) is for admin and accounts only. */
+export const ACCOUNTING: Staff['role'][] = ['admin', 'accounts'];
+
+/** Like requireStaff, but sends anyone without one of these roles back to Today with a message. */
+export async function requireRole(roles: Staff['role'][]) {
+  const ctx = await requireStaff();
+  if (!roles.includes(ctx.staff.role)) redirect('/?err=' + encodeURIComponent('That page is for the accounts team only.'));
+  return ctx;
+}
