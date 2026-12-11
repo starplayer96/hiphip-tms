@@ -13,7 +13,7 @@ const one = async (sql, p) => (await db.query(sql, p)).rows[0];
 const err = async (sql, p) => { try { await db.query(sql, p); return null; } catch (e) { return e.message; } };
 
 for (const f of ['supabase/migrations/0001_core.sql', 'supabase/migrations/0002_reference_data.sql',
-                 'supabase/migrations/0003_stage1_workflow.sql', 'supabase/seed/master_log_seed.sql']) await db.exec(read(f));
+                 'supabase/migrations/0003_stage1_workflow.sql', 'supabase/migrations/0006_clearer_month_end_wording.sql', 'supabase/seed/master_log_seed.sql']) await db.exec(read(f));
 
 // Test unit with five rooms and named test tenants (not real people), kept apart from the Master Log units
 await db.exec(`insert into owner(display_name, legal_name) values ('TEST OWNER (TEST)','Test Owner');
@@ -105,7 +105,7 @@ await db.query(`select post_split_receipt($1,'T-Room 4',$2,0,'test')`, [await id
 console.log('Month-end');
 let checks = Object.fromEntries((await db.query(`select * from month_end_checks('2027-01-01')`)).rows.map(x => [x.check_name, x.items]));
 ok(checks['Units with rent due but no TMS charge'] >= 1, 'before TMS: the check lists units with no TMS charge');
-ok(checks['Receipts with fees whose owner is not decided yet'] === 1, 'stamping fee waits on Kelly and blocks the close');
+ok(checks['Receipts with fees waiting for Kelly'] === 1, 'stamping fee waits on Kelly and blocks the close');
 ok((await err(`select close_month('2027-01-01','test')`))?.includes('Cannot close Jan 2027'), 'closing with open checks is refused');
 const nTms = (await one(`select post_tms_for_month('2027-01-01','test') n`)).n;
 const nTms2 = (await one(`select post_tms_for_month('2027-01-01','test') n`)).n;
