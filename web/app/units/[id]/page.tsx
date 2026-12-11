@@ -33,6 +33,11 @@ export default async function Unit({ params, searchParams }: { params: Promise<{
   const canTen = admin || staff.role === 'cs';
   const unit = u as any;
   const rule = rules?.[0];
+  // TNB: Hip Hip pays it only for room rentals; for whole units the tenant pays and staff check the balance at move-in / move-out.
+  const tnbAcct = String(unit.tnb_account ?? '').replace(/\D/g, '');
+  const { data: tnb } = tnbAcct
+    ? await db.from('tnb_snapshot').select('payable, taken_on').eq('account', tnbAcct).order('taken_on', { ascending: false }).limit(1).maybeSingle()
+    : { data: null };
 
   return (
     <Shell staff={staff} title={unit.code} actions={<Link className="btn sm" href="/units">← All units</Link>}>
@@ -43,6 +48,11 @@ export default async function Unit({ params, searchParams }: { params: Promise<{
         <div className="card"><div className="mute">TMS</div>{unit.managed
           ? <b>{rule ? `${Number(rule.rate) * 100}%${rule.cap ? `, max RM${rm(rule.cap)}` : ''}` : '10% (default)'}</b>
           : <><b>No TMS charged</b>{unit.excluded_reason && <div className="mute">{unit.excluded_reason}</div>}</>}</div>
+        <div className="card"><div className="mute">TNB {unit.tnb_account ? <span>· {unit.tnb_account}</span> : ''}</div>
+          {unit.tnb_account
+            ? <b>{tnb ? `RM${rm(tnb.payable)} on ${ddmmyy(tnb.taken_on)}` : 'no myTNB list yet'}</b>
+            : <b>—</b>}
+          <div className="mute" style={{ fontSize: 12.5 }}>{unit.is_room_rental ? 'Room rental: Hip Hip pays TNB' : 'Tenant pays TNB: check the balance at move-in / move-out'}</div></div>
         <div className="card"><div className="mute">SQL codes</div><b>{unit.sql_code ?? '—'}</b> {unit.rent_code && <span className="mute">/ {unit.rent_code}</span>}</div>
       </div>
 
