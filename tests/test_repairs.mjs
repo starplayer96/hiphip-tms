@@ -66,6 +66,6 @@ ok(a === 'MCW-2601-DE01' && b2 === 'MCW-2601-DE02' && c2 === 'MCW-2601-JB01' && 
 ok((await one(`select mcw_area a from project where name ilike 'Almas%'`)).a === 'JB' && (await one(`select mcw_area a from project where name ilike 'Paradiso%'`)).a === 'JB'
    && (await one(`select mcw_area a from project where name ilike 'Neu Suites%'`)).a === 'KL', 'Almas and Paradiso are JB, Neu Suites is KL');
 const est = await one(`select u.id from unit u join project p on p.id=u.project_id where p.mcw_area is null limit 1`);
-if (est) ok((await err(`select next_mcw_no($1,current_date)`, [est.id]))?.includes('Set the MCW area'), 'project with no area: asks staff to set it');
+ok(!(await one(`select 1 x from project where mcw_area is null`)), 'every project has an MCW area (Estana Court is KL)');
 
 console.log(`\n${pass} passed, ${fail} failed`);

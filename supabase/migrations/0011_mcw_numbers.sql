@@ -6,6 +6,7 @@ alter table project add column if not exists mcw_area text check (mcw_area in ('
 
 update project set mcw_area = case
   when name ilike 'Almas%' or name ilike 'Paradiso%' then 'JB'          -- user: Almas and Paradiso are JB
+  when name ilike 'Estana Court%' then 'KL'                               -- user: Estana Court is KL
   when area = 'Desaru' then 'DE'
   when area in ('JB','Iskandar') then 'JB'
   when area in ('KL','Ampang','PJ') then 'KL'
