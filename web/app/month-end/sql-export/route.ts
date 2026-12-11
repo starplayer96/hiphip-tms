@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { requireStaff } from '@/lib/supabase/server';
+import { requireStaff, ACCOUNTING } from '@/lib/supabase/server';
 import { period } from '@/lib/format';
 
 // SQL Account Sales > Invoice import, columns as in the A28-14 draft. Rows with a problem
@@ -13,7 +13,8 @@ const esc = (v: unknown) => { const s = v == null ? '' : String(v); return /[",\
 
 export async function GET(req: NextRequest) {
   const p = period(req.nextUrl.searchParams.get('p') ?? undefined);
-  const { db } = await requireStaff();
+  const { db, staff } = await requireStaff();
+  if (!ACCOUNTING.includes(staff.role)) return new NextResponse('Only the accounts team can download SQL Account files.', { status: 403 });
   const { data, error } = await db.rpc('sql_invoice_export', { p_period: p });
   if (error) return new NextResponse(error.message, { status: 500 });
   const rows = ((data ?? []) as Record<string, unknown>[]).filter(r => !r.problem);

@@ -1,29 +1,36 @@
 import Link from 'next/link';
-import { requireStaff } from '@/lib/supabase/server';
+import { requireRole, ACCOUNTING } from '@/lib/supabase/server';
 import { Shell, Flash } from '../shell';
 import { Upload } from './upload';
+import { TnbUpload } from './tnb-upload';
 import { tick, tickAll, setLine } from './actions';
 import { rm, ddmmyy } from '@/lib/format';
+
+export const dynamic = 'force-dynamic';
 
 const TABS = { attention: 'Needs attention', tick: 'Waiting for tick', posted: 'Posted' } as const;
 type Q = { s?: keyof typeof TABS; m?: string; edit?: string; ok?: string; err?: string };
 
 export default async function Bank({ searchParams }: { searchParams: Promise<Q> }) {
   const q = await searchParams;
-  const { db, staff } = await requireStaff();
+  const { db, staff } = await requireRole(ACCOUNTING);
   const tab = q.s && q.s in TABS ? q.s : 'attention';
   const qs = new URLSearchParams({ s: tab, ...(q.m ? { m: q.m } : {}) }).toString();
 
   let lines = db.from('v_bank_queue').select('*').eq('status', TABS[tab]).order('txn_date').order('id').limit(300);
   if (q.m) lines = lines.gte('txn_date', q.m + '-01').lt('txn_date', nextMonth(q.m));
-  const [{ data: rows }, { data: counts }, { data: cats }, { data: units }, { data: tens }] = await Promise.all([
+  const countOf = (status: string) => db.from('bank_line').select('id', { count: 'exact', head: true }).eq('status', status);
+  const [{ data: rows }, cAtt, cTick, cPosted, { data: cats }, { data: units }, { data: tens }, { data: lastTnb }] = await Promise.all([
     lines,
-    db.from('bank_line').select('status'),
+    countOf(TABS.attention), countOf(TABS.tick), countOf(TABS.posted),
     db.from('category').select('code, name, direction, owner_side').order('name'),
     db.from('unit').select('id, code').eq('managed', true).order('code'),
     db.from('tenancy').select('id, room:room_id(label, unit:unit_id(code))').order('id'),
+    db.from('tnb_snapshot').select('taken_on').order('taken_on', { ascending: false }).limit(1).maybeSingle(),
   ]);
-  const n = (s: string) => (counts ?? []).filter(c => c.status === s).length;
+  // Exact counts straight from the database (not limited to the first 1,000 lines), read fresh on every visit.
+  const counts: Record<string, number> = { [TABS.attention]: cAtt.count ?? 0, [TABS.tick]: cTick.count ?? 0, [TABS.posted]: cPosted.count ?? 0 };
+  const n = (s: string) => counts[s] ?? 0;
   const canPost = staff.role === 'admin' || staff.role === 'accounts';
   const tickIds = (rows ?? []).map(r => r.id).join(',');
 
@@ -31,6 +38,7 @@ export default async function Bank({ searchParams }: { searchParams: Promise<Q> 
     <Shell staff={staff} title="Bank lines">
       <Flash ok={q.ok} err={q.err} />
       {canPost && <Upload />}
+      {canPost && <TnbUpload last={(lastTnb as { taken_on: string } | null)?.taken_on ?? null} />}
       <div className="tabs">
         {(Object.keys(TABS) as (keyof typeof TABS)[]).map(k => (
           <Link key={k} href={`/bank?s=${k}${q.m ? '&m=' + q.m : ''}`} className={k === tab ? 'on' : ''}>{TABS[k]} ({n(TABS[k])})</Link>

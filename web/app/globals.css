@@ -13,6 +13,7 @@ a{color:var(--green2)}
 .brand{padding:0 20px 14px}.brand b{display:block;font-size:18px}.brand span{font-size:12.5px;opacity:.75}
 .nav a{display:block;padding:10px 20px;color:inherit;text-decoration:none;font-size:14.5px;border-left:3px solid transparent}
 .nav a:hover{background:#ffffff12}
+.switch{display:flex;margin:0 14px 12px;border:1px solid #ffffff40;border-radius:8px;overflow:hidden}.switch a{flex:1;text-align:center;padding:6px 4px;font-size:12.5px;color:inherit;text-decoration:none}.switch a.on{background:#ffffff26;font-weight:600}
 .who{padding:16px 20px;font-size:12.5px;opacity:.8}
 .main{padding:22px max(3vw,16px) 80px;max-width:1240px;width:100%}
 .top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
@@ -35,6 +36,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .tag{display:inline-block;border-radius:6px;padding:1px 7px;font-size:12px;background:var(--soft);color:var(--mute)}
 .tag.bad{background:var(--redbg);color:var(--red)}
 .tag.warn{background:var(--amberbg);color:var(--amber)}
+.warnbox{background:var(--amberbg);color:var(--amber);border-radius:8px;padding:10px 12px;margin-bottom:12px}
 .err{background:var(--redbg);color:var(--red);border-radius:8px;padding:10px 12px;margin-bottom:12px}
 .okmsg{background:#e6f4ea;color:#14532d;border-radius:8px;padding:10px 12px;margin-bottom:12px}
 input,select{border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:#fff;min-height:36px}

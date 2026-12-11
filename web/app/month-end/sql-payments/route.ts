@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { requireStaff } from '@/lib/supabase/server';
+import { requireStaff, ACCOUNTING } from '@/lib/supabase/server';
 import { period } from '@/lib/format';
 import { SHEETS, sheetCsv, type SheetKey, type PaymentRow } from '@/lib/sql-import';
 
@@ -9,7 +9,8 @@ export async function GET(req: NextRequest) {
   const p = period(req.nextUrl.searchParams.get('p') ?? undefined);
   const key = (req.nextUrl.searchParams.get('sheet') ?? '') as SheetKey;
   if (!(key in SHEETS)) return new NextResponse('Unknown sheet', { status: 400 });
-  const { db } = await requireStaff();
+  const { db, staff } = await requireStaff();
+  if (!ACCOUNTING.includes(staff.role)) return new NextResponse('Only the accounts team can download SQL Account files.', { status: 403 });
   const end = new Date(Date.UTC(Number(p.slice(0, 4)), Number(p.slice(5, 7)), 0)).toISOString().slice(0, 10);
   const { data, error } = await db.rpc('sql_payment_export', { p_from: p, p_to: end });
   if (error) return new NextResponse(error.message, { status: 500 });

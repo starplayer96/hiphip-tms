@@ -1,10 +1,10 @@
 'use server';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
-import { requireStaff } from '@/lib/supabase/server';
+import { requireRole, ACCOUNTING } from '@/lib/supabase/server';
 
 export async function runStep(form: FormData) {
-  const { db, staff } = await requireStaff();
+  const { db, staff } = await requireRole(ACCOUNTING);
   const p = String(form.get('period'));
   const step = String(form.get('step'));
   const calls: Record<string, [string, object, (d: unknown) => string]> = {

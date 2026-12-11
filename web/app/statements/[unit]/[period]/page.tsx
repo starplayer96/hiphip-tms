@@ -1,19 +1,20 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { requireStaff } from '@/lib/supabase/server';
+import { requireRole, ACCOUNTING } from '@/lib/supabase/server';
 import { loadStatement } from '@/lib/statement';
 import { Shell } from '../../../shell';
 import { rm, ddmmyy, monthName } from '@/lib/format';
 
 export default async function StatementView({ params }: { params: Promise<{ unit: string; period: string }> }) {
   const { unit, period } = await params;
-  const { db, staff } = await requireStaff();
+  const { db, staff } = await requireRole(ACCOUNTING);
   const s = await loadStatement(db, Number(unit), period);
   if (!s) notFound();
   return (
     <Shell staff={staff} title={`${s.unitCode} · ${monthName(period)}`} actions={<>
       <Link className="btn sm" href={`/statements?p=${period}`}>All statements</Link>
       <a className="btn pri sm" href={`/statements/${unit}/${period}/pdf`}>PDF</a></>}>
+      {s.partNote && <div className="warnbox">{s.partNote}</div>}
       <div className="card">
         <p style={{ marginTop: 0 }}>Owner: <b>{s.ownerName}</b> {s.approved ? <span className="tag">Approved</span> : <span className="tag warn">Draft</span>}</p>
         <table>

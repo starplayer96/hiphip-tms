@@ -1,10 +1,10 @@
 'use server';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
-import { requireStaff } from '@/lib/supabase/server';
+import { requireRole } from '@/lib/supabase/server';
 
 export async function approve(form: FormData) {
-  const { db, staff } = await requireStaff();
+  const { db, staff } = await requireRole(['admin']);
   const p = String(form.get('period'));
   const ids = String(form.get('units')).split(',').filter(Boolean).map(Number);
   const failed: string[] = []; let n = 0;

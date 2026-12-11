@@ -1,14 +1,14 @@
 import Link from 'next/link';
-import { requireStaff } from '@/lib/supabase/server';
+import { requireRole, ACCOUNTING } from '@/lib/supabase/server';
 import { Shell, Flash } from '../shell';
 import { runStep } from './actions';
-import { period, monthName, shiftMonth } from '@/lib/format';
+import { period, monthName, shiftMonth, thisMonth } from '@/lib/format';
 import { SHEETS, type SheetKey, type PaymentRow } from '@/lib/sql-import';
 
 export default async function MonthEnd({ searchParams }: { searchParams: Promise<{ p?: string; ok?: string; err?: string }> }) {
   const q = await searchParams;
   const p = period(q.p);
-  const { db, staff } = await requireStaff();
+  const { db, staff } = await requireRole(ACCOUNTING);
   const monthEnd = new Date(Date.UTC(Number(p.slice(0, 4)), Number(p.slice(5, 7)), 0)).toISOString().slice(0, 10);
   const [{ data: checks }, { data: lock }, { data: inv }, { data: pays }] = await Promise.all([
     db.rpc('month_end_checks', { p_period: p }),
@@ -32,7 +32,7 @@ export default async function MonthEnd({ searchParams }: { searchParams: Promise
   return (
     <Shell staff={staff} title={`Month-end · ${monthName(p)}`} actions={<>
       <Link className="btn sm" href={`/month-end?p=${shiftMonth(p, -1)}`}>← Prev</Link>
-      <Link className="btn sm" href={`/month-end?p=${shiftMonth(p, 1)}`}>Next →</Link></>}>
+      {shiftMonth(p, 1) <= thisMonth() && <Link className="btn sm" href={`/month-end?p=${shiftMonth(p, 1)}`}>Next →</Link>}</>}>
       <Flash ok={q.ok} err={q.err} />
       {lock && <div className="okmsg">Closed by {lock.locked_by} on {new Date(lock.locked_at).toLocaleString('en-GB', { timeZone: 'Asia/Kuala_Lumpur' })}. Corrections go into the next month as adjustments.</div>}
       <div className="card">

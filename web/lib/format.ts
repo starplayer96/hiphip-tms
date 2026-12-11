@@ -14,6 +14,12 @@ export function period(p?: string | null): string {
   return d.toISOString().slice(0, 10);
 }
 
+/** This month (Malaysia time), YYYY-MM-01. Month pages do not go past it. */
+export function thisMonth(): string {
+  const now = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Kuala_Lumpur' }));
+  return new Date(Date.UTC(now.getFullYear(), now.getMonth(), 1)).toISOString().slice(0, 10);
+}
+
 export const shiftMonth = (p: string, by: number) => {
   const d = new Date(p + 'T00:00:00Z'); d.setUTCMonth(d.getUTCMonth() + by); return d.toISOString().slice(0, 10);
 };

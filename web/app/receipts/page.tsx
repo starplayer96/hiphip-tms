@@ -1,9 +1,9 @@
-import { requireStaff } from '@/lib/supabase/server';
+import { requireRole, ACCOUNTING } from '@/lib/supabase/server';
 import { Shell } from '../shell';
 import { rm, ddmmyy, monthName } from '@/lib/format';
 
 export default async function Receipts() {
-  const { db, staff } = await requireStaff();
+  const { db, staff } = await requireRole(ACCOUNTING);
   const [{ data: arrears }, { data: receipts }, { data: deposits }, { data: units }] = await Promise.all([
     db.from('v_arrears').select('*').order('days_late', { ascending: false }).limit(300),
     db.from('receipt').select('id, doc_no, received_on, total, payer_name, unit_id, tenancy_id').order('received_on', { ascending: false }).limit(50),
