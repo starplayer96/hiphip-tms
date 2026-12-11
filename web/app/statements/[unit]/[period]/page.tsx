@@ -14,6 +14,7 @@ export default async function StatementView({ params }: { params: Promise<{ unit
     <Shell staff={staff} title={`${s.unitCode} · ${monthName(period)}`} actions={<>
       <Link className="btn sm" href={`/statements?p=${period}`}>All statements</Link>
       <a className="btn pri sm" href={`/statements/${unit}/${period}/pdf`}>PDF</a></>}>
+      {s.partNote && <div className="warnbox">{s.partNote}</div>}
       <div className="card">
         <p style={{ marginTop: 0 }}>Owner: <b>{s.ownerName}</b> {s.approved ? <span className="tag">Approved</span> : <span className="tag warn">Draft</span>}</p>
         <table>

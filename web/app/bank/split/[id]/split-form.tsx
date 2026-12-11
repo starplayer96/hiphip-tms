@@ -33,7 +33,7 @@ export function SplitForm({ lineId, amount, isAgent, tenancy, months, fees }:
           {lines.map((l, i) => (
             <tr key={i}>
               <td><select value={l.fee_code} onChange={e => set(i, 'fee_code', e.target.value)} aria-label="Fee">
-                {fees.map(f => <option key={f.code} value={f.code}>{f.name}{f.toConfirm ? ' (owner not decided)' : ''}</option>)}</select></td>
+                {fees.map(f => <option key={f.code} value={f.code}>{f.name}{f.toConfirm ? ' (Kelly to confirm: owner or Hip Hip income)' : ''}</option>)}</select></td>
               <td>{l.fee_code === 'rent' || l.fee_code === 'tenant_paid_repair' ? (
                 <select value={l.rent_due_id} onChange={e => set(i, 'rent_due_id', e.target.value)} aria-label="Month">
                   <option value="">Not a billed month (advance / credit)</option>
@@ -53,7 +53,7 @@ export function SplitForm({ lineId, amount, isAgent, tenancy, months, fees }:
         <button className="btn pri" disabled={busy || toSplit !== 0} onClick={() => go(async () => {
           setErr('');
           const r = await postSplit(lineId, tenancy, lines.map(l => ({ ...l, amount: Number(l.amount) })), Number(agentFee) || 0);
-          if (r.error) setErr(r.error); else router.push(`/bank?s=posted&ok=${encodeURIComponent('Posted ' + r.doc)}`);
+          if (r.error) setErr(r.error); else { router.push(`/bank?s=posted&ok=${encodeURIComponent('Posted ' + r.doc)}`); router.refresh(); }
         })}>{busy ? 'Posting…' : 'Post receipt'}</button>
       </div>
       <p className="note" style={{ marginTop: 10 }}>The split must reach zero. Deposits go to deposits held, never to the owner. Agent fee posts as money out on the owner statement.</p>

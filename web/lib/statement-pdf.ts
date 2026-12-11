@@ -6,6 +6,12 @@ const dmy = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)}`
 const month = (p: string) => new Date(p + 'T00:00:00Z').toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' }).toUpperCase();
 const GREEN = rgb(0, 0.275, 0.235), GREY = rgb(0.36, 0.42, 0.39), LINE = rgb(0.87, 0.9, 0.88);
 
+function wrap(t: string, width: number): string[] {
+  const out: string[] = []; let cur = '';
+  for (const w of t.split(' ')) { if ((cur + ' ' + w).trim().length > width) { out.push(cur); cur = w; } else cur = (cur + ' ' + w).trim(); }
+  if (cur) out.push(cur); return out;
+}
+
 export async function statementPdf(s: StatementData): Promise<Uint8Array> {
   const pdf = await PDFDocument.create();
   pdf.setTitle(`Statement ${s.unitCode} ${month(s.period)}`);
@@ -27,6 +33,7 @@ export async function statementPdf(s: StatementData): Promise<Uint8Array> {
     text(page, 'Owner', M, y, font, 9, GREY); text(page, s.ownerName, M + 60, y, bold); y -= 13;
     text(page, 'Unit', M, y, font, 9, GREY); text(page, s.unitCode, M + 60, y, bold); y -= 13;
     if (!s.approved) { text(page, 'DRAFT: not yet approved', M, y, bold, 9, rgb(0.7, 0.14, 0.1)); y -= 13; }
+    if (s.partNote) { for (const t of wrap(s.partNote, 95)) { text(page, t, M, y, bold, 8, rgb(0.7, 0.14, 0.1)); y -= 11; } }
     y -= 8;
     page.drawRectangle({ x: M, y: y - 5, width: W - 2 * M, height: 18, color: rgb(0.93, 0.95, 0.94) });
     text(page, 'Date', cols.date + 3, y, bold); text(page, 'Document', cols.doc, y, bold); text(page, 'Description', cols.desc, y, bold);

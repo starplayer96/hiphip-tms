@@ -5,6 +5,8 @@ import { Upload } from './upload';
 import { tick, tickAll, setLine } from './actions';
 import { rm, ddmmyy } from '@/lib/format';
 
+export const dynamic = 'force-dynamic';
+
 const TABS = { attention: 'Needs attention', tick: 'Waiting for tick', posted: 'Posted' } as const;
 type Q = { s?: keyof typeof TABS; m?: string; edit?: string; ok?: string; err?: string };
 
@@ -16,14 +18,17 @@ export default async function Bank({ searchParams }: { searchParams: Promise<Q> 
 
   let lines = db.from('v_bank_queue').select('*').eq('status', TABS[tab]).order('txn_date').order('id').limit(300);
   if (q.m) lines = lines.gte('txn_date', q.m + '-01').lt('txn_date', nextMonth(q.m));
-  const [{ data: rows }, { data: counts }, { data: cats }, { data: units }, { data: tens }] = await Promise.all([
+  const countOf = (status: string) => db.from('bank_line').select('id', { count: 'exact', head: true }).eq('status', status);
+  const [{ data: rows }, cAtt, cTick, cPosted, { data: cats }, { data: units }, { data: tens }] = await Promise.all([
     lines,
-    db.from('bank_line').select('status'),
+    countOf(TABS.attention), countOf(TABS.tick), countOf(TABS.posted),
     db.from('category').select('code, name, direction, owner_side').order('name'),
     db.from('unit').select('id, code').eq('managed', true).order('code'),
     db.from('tenancy').select('id, room:room_id(label, unit:unit_id(code))').order('id'),
   ]);
-  const n = (s: string) => (counts ?? []).filter(c => c.status === s).length;
+  // Exact counts straight from the database (not limited to the first 1,000 lines), read fresh on every visit.
+  const counts: Record<string, number> = { [TABS.attention]: cAtt.count ?? 0, [TABS.tick]: cTick.count ?? 0, [TABS.posted]: cPosted.count ?? 0 };
+  const n = (s: string) => counts[s] ?? 0;
   const canPost = staff.role === 'admin' || staff.role === 'accounts';
   const tickIds = (rows ?? []).map(r => r.id).join(',');
 

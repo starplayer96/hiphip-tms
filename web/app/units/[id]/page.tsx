@@ -35,8 +35,9 @@ export default async function Unit({ params, searchParams }: { params: Promise<{
       <div className="stats">
         <div className="card"><div className="mute">Owner</div><b>{unit.owner?.display_name}</b></div>
         <div className="card"><div className="mute">Project</div><b>{unit.project?.name ?? '—'}</b></div>
-        <div className="card"><div className="mute">TMS</div><b>{rule ? `${Number(rule.rate) * 100}%${rule.cap ? `, max RM${rm(rule.cap)}` : ''}` : '10% (default)'}</b>
-          {!unit.managed && <div className="tag" title={unit.excluded_reason ?? ''}>no TMS: {unit.excluded_reason}</div>}</div>
+        <div className="card"><div className="mute">TMS</div>{unit.managed
+          ? <b>{rule ? `${Number(rule.rate) * 100}%${rule.cap ? `, max RM${rm(rule.cap)}` : ''}` : '10% (default)'}</b>
+          : <><b>No TMS charged</b>{unit.excluded_reason && <div className="mute">{unit.excluded_reason}</div>}</>}</div>
         <div className="card"><div className="mute">SQL codes</div><b>{unit.sql_code ?? '—'}</b> {unit.rent_code && <span className="mute">/ {unit.rent_code}</span>}</div>
       </div>
 

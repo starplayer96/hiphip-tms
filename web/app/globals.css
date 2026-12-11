@@ -35,6 +35,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .tag{display:inline-block;border-radius:6px;padding:1px 7px;font-size:12px;background:var(--soft);color:var(--mute)}
 .tag.bad{background:var(--redbg);color:var(--red)}
 .tag.warn{background:var(--amberbg);color:var(--amber)}
+.warnbox{background:var(--amberbg);color:var(--amber);border-radius:8px;padding:10px 12px;margin-bottom:12px}
 .err{background:var(--redbg);color:var(--red);border-radius:8px;padding:10px 12px;margin-bottom:12px}
 .okmsg{background:#e6f4ea;color:#14532d;border-radius:8px;padding:10px 12px;margin-bottom:12px}
 input,select{border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:#fff;min-height:36px}
