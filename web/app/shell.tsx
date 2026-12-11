@@ -8,6 +8,7 @@ export function Shell({ staff, title, actions, children }: { staff: Staff; title
         <div className="brand"><b>Hip Hip TMS</b><span>Hip Hip Management Sdn Bhd</span></div>
         <nav className="nav">
           <Link href="/">Today</Link>
+          <Link href="/units">Units and tenancies</Link>
           <Link href="/bank">Bank lines</Link>
           <Link href="/receipts">Receipts and arrears</Link>
           <Link href="/statements">Owner statements</Link>
