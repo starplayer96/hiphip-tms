@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hip Hip Staff App</title>
+<meta name="claude:search" content="A clickable prototype of a tenant management staff app for a property management company, with separate Customer Service, Accounts and Site team views. Staff confirm rent slips, categorise bank lines, split receipts, track rent arrears and deposits, prepare owner statements with a fee cap and payout rule, and run month-end checks; the site team works through repair, move-in and move-out checklists with photos and meter readings. It looks like a compact web app with a deep green sidebar on desktop and a bottom tab bar on phones.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a calm daily tool for office staff, dense but never cluttered
+   IDEA a ledger book with a green cover: every slip, bank line and statement is a ruled row that must balance
+   PICTURE the live working screens themselves: queues with one button per row, the split that must reach zero, the statement
+   COLOUR deep green #00463c cover, white pages, neutral greys for every status, red only for problems
+   TYPE Inter Tight 700 for titles and figures + Inter for text
+   LAYOUT laptop: green sidebar with role switch + wide page; phone: top bar, content, bottom tab bar */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f3,#0c1512);--card:light-dark(#ffffff,#13201b);--ink:light-dark(#14201c,#e7efe9);--mute:light-dark(#5b6b64,#93a59c);--line:light-dark(#dfe5e1,#25352e);--soft:light-dark(#eef2ef,#1a2a24);--green:#00463c;--green2:light-dark(#00675a,#4fb39e);--coral:light-dark(#c8371f,#ff7a63);--coralBg:light-dark(#fde9e5,#3a1712)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.fig{font-family:"Inter Tight",Inter,sans-serif;letter-spacing:-.02em;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--green2);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100%}
+.side{background:var(--green);color:#e9f3ee;padding:18px 0;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{padding:0 20px 14px}
+.brand b{display:block;font:700 18px/1.2 "Inter Tight",sans-serif}
+.brand span{font-size:12.5px;opacity:.75}
+.role{margin:0 14px 10px;background:#ffffff14;border:1px solid #ffffff2a;border-radius:10px;padding:8px 10px}
+.role label{font-size:12px;opacity:.8;display:block}
+.role select{width:100%;background:transparent;border:0;color:#fff;font-weight:600;font-size:15px;padding:4px 0;min-height:36px}
+.role select option{color:#14201c}
+.nav a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 20px;color:inherit;text-decoration:none;font-size:14.5px;border-left:3px solid transparent}
+.nav a:hover{background:#ffffff12}
+.nav a.on{background:#ffffff1c;border-left-color:#e6f5c8;font-weight:600}
+.nav .grp{padding:16px 20px 6px;font-size:12.5px;opacity:.6}
+.pill{background:#ff6f59;color:#fff;border-radius:20px;font-size:12px;font-weight:600;padding:1px 8px}
+.main{padding:22px max(3vw,16px) 90px;max-width:1240px;width:100%}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.top h1{font-size:clamp(26px,3vw,34px);line-height:1.1}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 11px;font-size:13.5px;white-space:nowrap}
+.note{font-size:13px;color:var(--mute);margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 18px 16px}
+.card h2{font-size:18px;margin-bottom:10px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.card h2 small{font:400 13px Inter,sans-serif;color:var(--mute);letter-spacing:0}
+.grid2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;align-items:start}
+.col{display:grid;gap:14px}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:9px;padding:9px 14px;min-height:42px;font-weight:600;font-size:14px;white-space:nowrap}
+.btn:hover{border-color:var(--green2)}
+.btn.pri{background:var(--green);border-color:var(--green);color:#fff}
+.btn.pri:hover{background:#00594c}
+.btn.sm{min-height:36px;padding:6px 11px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row-btns{display:flex;gap:6px;flex-wrap:wrap}
+.red{color:var(--coral);font-weight:600}
+.st{display:inline-block;border:1px solid var(--line);border-radius:20px;padding:2px 10px;font-size:12.5px;font-weight:600;white-space:nowrap;color:var(--mute)}
+.st.red{border-color:transparent;background:var(--coralBg);color:var(--coral)}
+.st.post{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+table{border-collapse:collapse;width:100%}
+th{font-size:12.5px;color:var(--mute);font-weight:600;text-align:left;padding:8px;border-bottom:1px solid var(--line)}
+td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td small{display:block;color:var(--mute);font-size:12.5px}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;text-align:left}
+.kpi:hover{border-color:var(--green2)}
+.kpi .fig{font-size:32px;line-height:1.1;font-weight:700}
+.kpi p{margin:2px 0 0;font-size:13px;color:var(--mute)}
+.kpi b{font-size:13.5px}
+.kpi.alert .fig{color:var(--coral)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button{border:1px solid var(--line);background:var(--card);border-radius:9px;padding:8px 13px;min-height:40px;font-weight:600;font-size:14px}
+.tabs button.on{background:var(--green);border-color:var(--green);color:#fff}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+label.f{display:grid;gap:4px;font-size:13px;font-weight:600}
+.inp{border:1px solid var(--line);background:var(--bg);border-radius:9px;padding:9px 11px;font-size:16px;min-height:44px;width:100%;font-weight:400}
+.inp.sm{min-height:38px;padding:6px 9px;font-size:15px}
+.inp.amt{text-align:right;font-variant-numeric:tabular-nums}
+.warn{background:var(--coralBg);color:var(--coral);border-radius:9px;padding:10px 12px;font-size:14px;margin:0 0 12px}
+.ok{background:var(--soft);border-radius:9px;padding:10px 12px;font-size:14px;margin:0 0 12px}
+.inline{background:var(--soft);border-radius:9px;padding:10px;margin-top:8px;display:grid;gap:8px}
+.view{display:none}.view.on{display:block}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,140%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;font-size:14px;max-width:min(92vw,520px);transition:transform .25s,opacity .25s;z-index:20;opacity:0;pointer-events:none}
+.toast.show{transform:translate(-50%,0);opacity:1}
+.tabbar{display:none}
+.mobile-brand{display:none;background:var(--green);color:#fff;margin:-22px calc(-1*max(3vw,16px)) 16px;padding:10px max(3vw,16px);justify-content:space-between;align-items:center;gap:10px;font:700 16px "Inter Tight",sans-serif}
+.mobile-brand select{background:#ffffff1f;color:#fff;border:1px solid #ffffff40;border-radius:8px;padding:6px 8px;font:600 14px Inter,sans-serif;min-height:38px}
+.mobile-brand select option{color:#14201c}
+.grid-side{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:14px;align-items:start}
+@media(max-width:1000px){.grid2,.grid-side{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){.app{grid-template-columns:minmax(0,1fr)}.side{display:none}.mobile-brand{display:flex}.tabbar{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;bottom:0;left:0;right:0;background:var(--green);z-index:10;padding-bottom:env(safe-area-inset-bottom,0)}.tabbar a{color:#e9f3ee;text-decoration:none;text-align:center;font-size:12.5px;padding:10px 4px 12px;position:relative}.tabbar a.on{background:#ffffff1c;font-weight:600}.tabbar a .pill{margin-left:4px;font-size:11px;padding:0 6px}}
+@media(max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi .fig{font-size:26px}.form{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:7px 5px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left;font-size:12.5px;flex:none}.stack td:empty{display:none}}
+</style>
+
+<div class="app">
+<aside class="side" aria-label="Main menu">
+  <div class="brand"><b>Hip Hip Management</b><span>Staff app · prototype v3</span></div>
+  <div class="role"><label for="role">View</label><select id="role"><option value="cs">Customer Service</option><option value="acc">Accounts</option><option value="site">Site team</option></select></div>
+  <nav class="nav" id="nav"></nav>
+</aside>
+
+<main class="main">
+<div class="mobile-brand"><span>Hip Hip</span><select id="role-m" aria-label="View"><option value="cs">Customer Service</option><option value="acc">Accounts</option><option value="site">Site team</option></select></div>
+<div id="view"></div>
+</main>
+</div>
+
+<nav class="tabbar" id="tabbar" aria-label="Main menu"></nav>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rm=n=>(n<0?'-':'')+Math.abs(n).toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2});
+const r2=n=>Math.round(n*100)/100;
+let tt;const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('show'),3400)};
+const st=(s,why)=>{const c=s==='Needs attention'?'st red':s==='Posted'?'st post':'st';return `<span class="${c}">${s}</span>${why?`<small class="${s==='Needs attention'?'red':''}">${esc(why)}</small>`:''}`};
+
+/* ---------- sample data ---------- */
+const owners=[
+ {name:'TAN MEI LING (PARADISO)',code:'300-T0002',units:'B29-12'},
+ {name:'WONG KAR SENG (PARADISO)',code:'300-W0009',units:'B20-10'},
+ {name:'CHEN WEI JIE (MERIDIN)',code:'300-C0021',units:'A19-04'},
+ {name:'GREEN LEAF WELLNESS (ANGGERIK 6)',code:'300-G0035',units:'14 Anggerik 6'},
+ {name:'LIM SOOK YEE (PARADISO)',code:'300-L0040',units:'B34-12'}
+];
+const feeTypes=[
+ {t:'Rent',ch:'Tenant',to:'Owner 300- code',inv:'OR (receipt)'},
+ {t:'Security deposit',ch:'Tenant',to:'Held on owner 300- code',inv:'OR, held'},
+ {t:'Utility deposit',ch:'Tenant',to:'Held on owner 300- code',inv:'OR, held'},
+ {t:'Stamping fee',ch:'Tenant',to:'Hip Hip (paid on to LHDN)',inv:'ST-'},
+ {t:'Agreement fee',ch:'Tenant',to:'Hip Hip income',inv:'to confirm'},
+ {t:'Booking fee',ch:'Tenant',to:'Moves to deposit on move-in',inv:'OR'},
+ {t:'Agent fee',ch:'Owner',to:'Hip Hip income',inv:'ACOM- (automatic)'},
+ {t:'TMS',ch:'Owner',to:'Hip Hip income',inv:'TMS- (automatic)'},
+ {t:'Repair',ch:'Payer on quotation',to:'Contractor via Hip Hip',inv:'MCW-'}
+];
+const goesOptions=['Owner 300- code','Held on owner 300- code','Hip Hip income','Hip Hip (paid on to LHDN)','Moves to deposit on move-in','Contractor via Hip Hip'];
+const units={
+ 'B29-12':{name:'B29-12 Paradiso',type:'Room rental',owner:0,bf:-1910,maint:474.56,
+  util:[['TNB','2200 1234 5678'],['IWK','IWK 5541203'],['Water (Ranhill SAJ)','SAJ 8812 0034']],
+  tms:[{from:'01/01/2027',rate:10,cap:300,by:'Kelly',why:'Default 10%; cap RM300 from this owner\u2019s agreement (to confirm)'}],
+  rooms:[['Room 1','Arjun Pillai',800,'05/01/2027','01/03/2026 to 28/02/2027'],['Room 2','Darren Lim',750,'06/01/2027','01/02/2026 to 31/01/2027'],['Room 3','Hafiz Rahman',600,'04/01/2027','01/10/2026 to 31/07/2027'],['Room 4','Kavin Raj',700,'07/01/2027','01/09/2026 to 31/08/2027'],['Room 5','Nurul Izzah',750,'03/01/2027','31/05/2026 to 30/05/2027']],
+  other:[['20/01/2027','TNB Bill - DEC 26',238.40]],deposit:[980,'Room 3, Hafiz Rahman: RM600 + RM380 received. RM300 security deposit still due.']},
+ 'B20-10':{name:'B20-10 Paradiso',type:'Whole unit',owner:1,bf:0,maint:306.72,
+  util:[['TNB','2200 5550 1200'],['IWK','IWK 5540871'],['Water (Ranhill SAJ)','SAJ 8812 0912']],
+  tms:[{from:'01/01/2027',rate:10,cap:0,by:'Kelly',why:'From management agreement: 10%, no cap'}],
+  rooms:[['Whole unit','Muhammad Aiman',1500,'06/01/2027','01/01/2025 to 31/12/2025 (renewal to key in)']],other:[],deposit:[3750,'Muhammad Aiman, held since 01/01/2025.']},
+ 'A19-04':{name:'A19-04 Meridin',type:'Whole unit',owner:2,bf:0,maint:285.40,
+  util:[['TNB','2200 7781 0045'],['IWK','IWK 6610032'],['Water (Ranhill SAJ)','SAJ 7710 4421']],
+  tms:[{from:'01/01/2027',rate:10,cap:0,by:'Kelly',why:'From management agreement: 10%, no cap'}],
+  rooms:[['Whole unit','Ho Mei Yan',1700,'16/01/2027','15/01/2027 to 14/01/2028 (new)']],
+  other:[['16/01/2027','ACOM-2701/0002 - Agent fee - new 12-month tenancy (1 month)',1700]],deposit:[3400,'Ho Mei Yan, received 15/01/2027 (2 months).']}
+};
+const S={
+ role:'cs',repairPay:'deduct',bankTab:'other',recTab:'split',meFilter:'red',stUnit:'B29-12',uUnit:'B29-12',approved:0,exported:false,
+ tenSel:'B20-10',tenDec:'renew',newEnd:'31/12/2027',ded:[['Cleaning fee (invoice first)',200],['Final TNB bill (estimate)',150]],
+ slipSel:'s1',confirmed:0,
+ msgs:[
+  {to:'Hafiz Rahman',role:'tenant',why:'Slip amount differs',text:'Hi Hafiz, we received your slip for FEB 2027 rent. It shows RM680.00 but your rent for Room 3 is RM600.00. Please check and send the right slip. Thank you, Hip Hip Management',on:true},
+  {to:'Arjun Pillai',role:'tenant',why:'Repair update',text:'Hi Arjun, we received your aircond repair request for Room 1. We will send you a quotation and arrange the repair. Thank you, Hip Hip Management',on:true},
+  {to:'Wong Kar Seng',role:'owner',why:'Tenancy renewal',text:'Hi, the tenancy for B20-10 Paradiso ended on 31/12/2025 and the tenant is still paying rent. Shall we renew for another year at RM1,500.00? Thank you, Hip Hip Management',on:true}
+ ],
+ slips:[
+  {id:'s1',recv:'29/01 10:12',unit:'B29-12',room:'Room 1',tenant:'Arjun Pillai',amt:800,date:'29/01/2027',ref:'TRF 2901 8832',bank:'IBG ARJUN PILLAI',status:'match'},
+  {id:'s2',recv:'30/01 09:40',unit:'B29-12',room:'Room 5',tenant:'Nurul Izzah',amt:750,date:'30/01/2027',ref:'DN 3001 1176',bank:'IBG NURUL IZZAH',status:'match'},
+  {id:'s3',recv:'31/01 18:05',unit:'B29-12',room:'Room 3',tenant:'Hafiz Rahman',amt:680,date:'31/01/2027',ref:'TRF 3101 2290',bank:null,status:'attn',issue:'Slip reads RM680.00 but the rent for Room 3 is RM600.00.'},
+  {id:'s4',recv:'01/02 08:02',unit:'B29-12',room:'Room 5',tenant:'Nurul Izzah',amt:750,date:'30/01/2027',ref:'DN 3001 1176',bank:null,status:'attn',issue:'Same tenant, amount and reference as the slip received 30/01.'}
+ ],
+ bank:[
+  {id:'b1',d:'09/01',text:'JOMPAY INDAH WATER',ref:'Ref IWK 7731020',dir:'OUT',amt:200,cat:'Bill paid for owner: IWK',who:'14 Anggerik 6',code:'300-G0035',how:'Matched by IWK account no.',posts:'Cash Book PV, no invoice',status:'Waiting for tick'},
+  {id:'b2',d:'14/01',text:'IBG HOORAY MANAGEMENT',ref:'',dir:'OUT',amt:3340,cat:'Referral fee',who:'Company',code:'GL 930-000',how:'Payee table: HOORAY',posts:'Payment voucher',status:'Waiting for tick'},
+  {id:'b3',d:'15/01',text:'HLB LOAN INSTALMENT',ref:'Loan 1 ref',dir:'OUT',amt:1850,cat:'Loan: HLB loan 1',who:'Company',code:'GL 470-001',how:'Payee table, expected RM1,850.00',posts:'Payment voucher',status:'Waiting for tick'},
+  {id:'b4',d:'18/01',text:'TRF REFERENCE NOT READ',ref:'',dir:'IN',amt:1250,cat:'',who:'',code:'',how:'',posts:'',status:'Needs attention',why:'No payer',act:'payer'},
+  {id:'b5',d:'20/01',text:'CHEQUE DEPOSIT',ref:'',dir:'IN',amt:3000,cat:'Owner money in',who:'',code:'',how:'',posts:'',status:'Needs attention',why:'Payer and proof photo missing',act:'payer'},
+  {id:'b6',d:'21/01',text:'JOMPAY IWK',ref:'Ref IWK 5541203',dir:'OUT',amt:48,cat:'Bill paid for owner: IWK',who:'B29-12 Paradiso',code:'300-T0002',how:'Matched by IWK account no.',posts:'Cash Book PV, no invoice',status:'Waiting for tick'},
+  {id:'b7',d:'22/01',text:'STAFF CLAIM TRANSFER',ref:'',dir:'OUT',amt:186.50,cat:'Staff claim',who:'Company',code:'GL 610-200',how:'Payee table',posts:'Payment voucher',status:'Needs attention',why:'Claim form not attached',act:'claim'},
+  {id:'b8',d:'23/01',text:'JOMPAY IWK',ref:'Ref IWK 5541203',dir:'OUT',amt:48,cat:'Bill paid for owner: IWK',who:'B29-12 Paradiso',code:'300-T0002',how:'Matched by IWK account no.',posts:'Cash Book PV, no invoice',status:'Needs attention',why:'Same unit, payee, amount and month as 21/01',act:'dup'}
+ ],
+ rentLines:[
+  ['03/01','IBG NURUL IZZAH','B29-12 Room 5','JAN 2027',750,'Posted'],['04/01','IBG HAFIZ RAHMAN','B29-12 Room 3','JAN 2027',600,'Posted'],['05/01','IBG ARJUN PILLAI','B29-12 Room 1','JAN 2027',800,'Posted'],['06/01','IBG DARREN LIM','B29-12 Room 2','JAN 2027',750,'Posted'],['06/01','IBG MUHAMMAD AIMAN','B20-10 Whole unit','JAN 2027',1500,'Posted'],['07/01','IBG KAVIN RAJ','B29-12 Room 4','JAN 2027',700,'Posted'],['16/01','IBG HO MEI YAN','A19-04 Whole unit','JAN 2027',1700,'Waiting for tick'],['20/01','TRF TO WONG KAR SENG','B20-10 payout','JAN 2027',1043.28,'Posted']
+ ],
+ split:[['Security deposit',600],['Utility deposit',380],['Stamping fee',200]],splitSaved:false,
+ arrears:[
+  ['14 Anggerik 6 Room 3','Helmi Yusof','JAN 2027',650,0,31,'3 reminders sent, no slip'],
+  ['A32-03 Paradiso','Lim Wei Han','JAN 2027',2200,1500,25,'Part payment received 07/01'],
+  ['B29-12 Room 3','Hafiz Rahman','Security deposit',900,600,0,'RM300 deposit still due']
+ ],
+ cleanup:[
+  ['Merge KHOO PEI LING (PULAI 12)’s four 300- codes into one in SQL Account',false],
+  ['Give DANIEL (name to complete) an owner code',false],
+  ['Fix TMS-2608/0001, used twice in SQL Account',true],
+  ['Confirm the RM12,000 credit on KHOO PEI LING’s account',false],
+  ['Key in renewal dates for B20-10 (ended 31/12/2025) and B27-08 (ended 31/08/2026)',false],
+  ['Key in tenancy dates for rooms without them',true],
+  ['Enter TMS rate and cap for every unit from its management agreement',false],
+  ['Enter TNB, IWK and water account numbers for every unit',false],
+  ['Kelly confirms every opening balance',false]
+ ],
+ opening:[['B29-12 Paradiso','TAN MEI LING (PARADISO)',-1910,false],['B20-10 Paradiso','WONG KAR SENG (PARADISO)',0,false],['A19-04 Meridin','CHEN WEI JIE (MERIDIN)',0,false],['B34-12 Paradiso','LIM SOOK YEE (PARADISO)',32281.73,false]],
+ quote:[['Aircond gas top-up',150],['Technician visit',60]],quoteSent:false,
+ meDup:'open',
+ jobSel:'j1',siteFindings:false,moveOut:null,quoteApproved:false,t27:false,
+ jobs:[
+  {id:'j1',sent:false,type:'Repair',unit:'B29-12 Room 1',who:'Arjun Pillai',phone:'012-555 0147',date:'',time:'',access:'',stage:'Inspect and report',
+   steps:['Photo of the aircond and the remote','Check gas, filter and remote batteries','Write what is wrong and the parts needed'],done:[false,false,false],photos:0,findings:'',items:[['Aircond gas top-up',150],['Technician visit',60]]},
+  {id:'j2',sent:true,type:'Move-in',unit:'B30-11 Paradiso',who:'Siti Hajar',phone:'012-555 0233',date:'Wed 3 Feb',time:'10:00am',access:'Keys and 2 access cards are at the office.',stage:'Ready',
+   steps:['Unit cleaned','Condition photos of every room and item','TNB and water meter readings','Tenant signs the check-in form','Hand over keys and access cards'],done:[true,false,false,false,false],photos:0,meters:['',''],depositOK:false},
+  {id:'j3',sent:true,type:'Move-out',unit:'B12-12 Room 2',who:'Rahul Menon',phone:'012-555 0391',date:'Fri 5 Feb',time:'2:00pm',access:'Tenant meets you at the unit.',stage:'Ready',
+   steps:['Compare with the move-in photos (12/02/2026)','Photos of any damage','Final TNB and water meter readings','Collect keys and access cards (issued: 1 key, 1 card)','Unit cleaned, or cleaning booked'],done:[false,false,false,false,false],photos:0,meters:['',''],keysBack:'',damages:[['Wall marks: repaint one wall',120]]},
+  {id:'j4',sent:true,type:'Repair',unit:'B29-12 Room 2',who:'Darren Lim',phone:'012-555 0418',date:'12 Jan',time:'',access:'',stage:'Done',steps:['Replace tap cartridge','Photo before and after'],done:[true,true],photos:2,items:[]}
+ ]
+};
+
+/* ---------- derived numbers ---------- */
+const tmsFor=(u,rent)=>{const t=units[u].tms[units[u].tms.length-1];const raw=r2(rent*t.rate/100);const fee=t.rate===0?0:(t.cap&&raw>t.cap?t.cap:raw);return {raw,fee,rate:t.rate,cap:t.cap}};
+function statement(uid){
+ const u=units[uid];
+ const ins=u.rooms.map(r=>[r[3],`${u.type==='Room rental'?'TENANT '+r[0]+' - ':''}${r[1]} - Rental JAN 27`,r[2],uid==='B29-12'&&r[0]==='Room 4'?'Agreed rent. RM600.00 received + RM100.00 repair paid by tenant (approved)':'']);
+ const rent=ins.reduce((t,r)=>t+r[2],0);
+ const t=tmsFor(uid,rent);
+ const outs=[];
+ if(u.bf<0)outs.push(['01/01/2027','Balance B/F (Dec 2026 closing, owed by owner)',-u.bf,'']);
+ if(u.bf>0)ins.unshift(['01/01/2027','Balance B/F (Dec 2026 closing)',u.bf]);
+ if(uid==='B29-12')outs.push(['07/01/2027','Room 4 aircond repair paid by tenant Kavin Raj (receipt attached, Kelly approved)',100,'Tenant deducted this from rent']);
+ if(uid==='B29-12'&&S.repairPay==='deduct')outs.push(['12/01/2027','MCW repair - Room 2 tap (Q-2701/0001), deducted from rent',180,'']);
+ outs.push(['20/01/2027',`TMS-2701/0004 - Tenant Management Fee - JAN 27`,t.fee,`${t.rate}% × agreed rent ${rm(rent)} = ${rm(t.raw)}${t.cap&&t.raw>t.cap?`, capped at ${rm(t.cap)}`:''}`]);
+ outs.push(['20/01/2027','Maintenance Fee & Sinking Fund - JAN 27',u.maint,'']);
+ u.other.forEach(o=>outs.push([o[0],o[1],o[2],'']));
+ S.bank.filter(b=>b.code===owners[u.owner].code&&b.dir==='OUT'&&!b.gone&&b.status!=='Needs attention').forEach(b=>outs.push([b.d+'/2027',b.cat+' - JAN 27'+(b.status==='Posted'?'':' (waiting for tick)'),b.amt,'',b.status!=='Posted']));
+ const tIn=ins.reduce((s,r)=>s+r[2],0),tOutBase=outs.reduce((s,r)=>s+r[2],0);
+ const avail=r2(tIn-tOutBase);const payout=avail>0?avail:0;const closing=avail>0?0:avail;
+ if(payout)outs.push(['20/01/2027','Balance bank in to owner',payout,'Paid only when this line is on the bank statement']);
+ return {u,ins,outs,tIn,tOut:r2(tOutBase+payout),payout,closing,t,rent,pending:outs.filter(o=>o[4]).length};
+}
+const bankAttn=()=>S.bank.filter(b=>b.status==='Needs attention'&&!b.gone);
+const slipAttn=()=>S.slips.filter(s=>s.status==='attn');
+const pendingMsgs=()=>S.msgs.filter(m=>!m.sent);
+function monthUnits(){
+ const b29=S.bank.some(b=>b.code==='300-T0002'&&!b.gone&&b.status!=='Posted');
+ return [
+  ['B34-12 Paradiso','LIM SOOK YEE',S.meDup==='open'?'Repair RM2,950.00 twice in JAN: same unit, payee, amount, month':'',S.meDup==='open'?'dup':''],
+  ['B18-07 Paradiso','ANTONIO & PARTNER','DEC 2026 rent already paid out on 05/01; JAN payout includes it again','paid2'],
+  ['B29-12 Paradiso','TAN MEI LING',b29?'IWK bank lines not yet ticked or still flagged':'','bank'],
+  ['B20-10 Paradiso','WONG KAR SENG',S.tenDecided?'':'Tenancy ended 31/12/2025: renewal not decided','ten'],
+  ['A19-04 Meridin','CHEN WEI JIE','',''],['A32-03 Paradiso','LEE HONG TAO','',''],['B30-11 Paradiso','CHOW HWANG',''],['14 Anggerik 6','GREEN LEAF WELLNESS','','']
+ ];
+}
+
+/* ---------- navigation ---------- */
+const menus={
+ cs:{items:[['cs-today','Today'],['inbox','WhatsApp inbox'],['newten','New tenancy'],['repairs','Repairs and quotations'],['tenend','Tenancy end and deposits']],setup:[['reminders','Slip reminders']],tabs:[['cs-today','Today'],['inbox','Inbox'],['repairs','Repairs'],['tenend','Tenancy end']]},
+ site:{items:[['site-today','Today'],['site-repairs','Repairs'],['site-movein','Move-in'],['site-moveout','Move-out']],setup:[],tabs:[['site-today','Today'],['site-repairs','Repairs'],['site-movein','Move-in'],['site-moveout','Move-out']]},
+ acc:{items:[['acc-today','Today'],['bank','Bank lines'],['receipts','Receipts and credits'],['statements','Statements'],['monthend','Month-end']],setup:[['owners','Owners'],['payees','Payees and categories'],['units','Units and fees'],['opening','Opening balances and clean-up']],tabs:[['acc-today','Today'],['bank','Bank'],['statements','Statements'],['monthend','Month-end']]}
+};
+const roleOf=k=>k.startsWith('site-')?'site':menus.acc.items.concat(menus.acc.setup).some(i=>i[0]===k)?'acc':'cs';
+function nav(cur){
+ const m=menus[S.role];
+ const badge=k=>{let n=0;if(k==='cs-today')n=slipAttn().length+3;if(k==='acc-today')n=bankAttn().length+monthUnits().filter(u=>u[2]).length;if(k==='inbox')n=S.slips.filter(s=>s.status==='match'||s.status==='attn').length;if(k==='site-today')n=S.jobs.filter(j=>j.sent&&j.stage!=='Done'&&j.date==='Mon 1 Feb').length;return n?`<span class="pill">${n}</span>`:''};
+ $('#nav').innerHTML=m.items.map(([k,t])=>`<a href="#${k}" class="${k===cur?'on':''}">${t}${badge(k)}</a>`).join('')+(m.setup.length?'<div class="grp">Setup</div>':'')+m.setup.map(([k,t])=>`<a href="#${k}" class="${k===cur?'on':''}">${t}</a>`).join('');
+ $('#tabbar').innerHTML=m.tabs.map(([k,t])=>`<a href="#${k}" class="${k===cur?'on':''}">${t}${badge(k)}</a>`).join('');
+ $('#role').value=S.role;$('#role-m').value=S.role;
+}
+const head=(t,chips)=>`<div class="top"><h1>${t}</h1><div class="chips">${(chips||['Mon 1 Feb 2027']).map(c=>`<span class="chip">${c}</span>`).join('')}</div></div>`;
+const sample='<p class="note">Prototype v3 with sample owners, tenants and amounts. Buttons work, but nothing is sent, posted or saved.</p>';
+const kpi=(n,l,p,go,alert)=>`<button class="kpi ${alert&&n?'alert':''}" data-go="${go}"><b>${l}</b><div class="fig">${n}</div><p>${p}</p></button>`;
+
+/* ---------- Send to site ---------- */
+const siteForm=(key,btn)=>`<div class="inline" style="margin-top:10px"><div class="form"><label class="f">Day<select class="inp sm" id="sd-${key}"><option>Mon 1 Feb</option><option>Tue 2 Feb</option><option>Wed 3 Feb</option><option>Thu 4 Feb</option><option>Fri 5 Feb</option></select></label><label class="f">Time<input class="inp sm" id="stm-${key}" placeholder="e.g. After 6:00pm"></label></div><label class="f">Access note for the site team<input class="inp sm" id="sa-${key}" placeholder="e.g. Tenant home after 6pm, door code from office"></label><button class="btn pri" data-act="tosite:${key}">${btn||'Send to site'}</button></div>`;
+const STEPS={inspect:['Photo of the problem','Check the cause','Write what is wrong and the parts needed'],dorepair:['Photo before','Do the repair from the approved quotation','Photo after','Tenant signs off'],moveout:['Compare with the move-in photos','Photos of any damage','Final TNB and water meter readings','Collect keys and access cards','Unit cleaned, or cleaning booked']};
+const jobState=j=>!j.sent?'Not sent':j.stage;
+
+/* ---------- CS: Today ---------- */
+const V={};
+V['cs-today']=()=>{
+ const att=[
+  ['14 Anggerik 6 Room 3','Helmi Yusof: JAN rent, 3 reminders sent, no slip. Call personally.','Call made','called'],
+  ...slipAttn().map(s=>[`${s.unit} ${s.room}`,`${s.tenant}: ${s.issue}`,'Open slip','slip:'+s.id]),
+  ...(S.quoteSent?[]:[['B29-12 Room 1',S.jobs[0].sent?(S.siteFindings?'Aircond repair: site report in, make the quotation.':'Aircond repair: waiting for the site inspection report.'):'Arjun Pillai: aircond repair received 08/01, not inspected yet.',S.jobs[0].sent&&!S.siteFindings?'':S.jobs[0].sent?'Make quotation':'Send to site','go:repairs']]),
+  ...(S.tenDecided?[]:[['B20-10 Paradiso','Agreement ended 31/12/2025 and the tenant is still paying. Renewed or ending?','Decide','go:tenend']])
+ ].filter(a=>a[2]);
+ const n=pendingMsgs().length,wait=S.slips.filter(s=>s.status==='match').length;
+ return head('Today',['Mon 1 Feb 2027','Customer Service'])+sample+
+ `<div class="kpis">${kpi(att.length,'Needs attention','only things a person must fix','#att',true)}${kpi(wait,'Slips to confirm','read and matched to the bank','inbox')}${kpi(S.quoteSent?0:1,'Repairs to quote','inspected by site first','repairs')}${kpi(n,'Messages to approve','read each one first','#msgs')}</div>
+ <div class="grid2"><div class="col">
+  <div class="card" id="att"><h2>Needs attention <small>one button per row</small></h2><div class="scroll"><table class="stack"><thead><tr><th>Unit / room</th><th>What is wrong</th><th></th></tr></thead><tbody>${att.map(a=>`<tr><td data-l="Unit / room"><b>${esc(a[0])}</b></td><td data-l="What is wrong" class="red">${esc(a[1])}</td><td><button class="btn sm" data-act="${a[3]}">${a[2]}</button></td></tr>`).join('')||'<tr><td colspan="3">Nothing needs attention.</td></tr>'}</tbody></table></div></div>
+  <div class="card"><h2>Slip reminders sent <small>automatic, FEB 2027</small></h2><div class="scroll"><table class="stack"><thead><tr><th>Tenant</th><th>Room</th><th>Sent</th><th>Result</th></tr></thead><tbody>
+   <tr><td data-l="Tenant">Nurul Izzah</td><td data-l="Room">B29-12 R5</td><td data-l="Sent">29/01</td><td data-l="Result">Slip received 30/01</td></tr>
+   <tr><td data-l="Tenant">Darren Lim</td><td data-l="Room">B29-12 R2</td><td data-l="Sent">29/01, 01/02</td><td data-l="Result">Sent</td></tr>
+   <tr><td data-l="Tenant">Kavin Raj</td><td data-l="Room">B29-12 R4</td><td data-l="Sent">29/01, 01/02</td><td data-l="Result">Sent</td></tr>
+   <tr><td data-l="Tenant">Helmi Yusof (JAN)</td><td data-l="Room">14 Anggerik 6 R3</td><td data-l="Sent">04/01, 07/01, 10/01</td><td data-l="Result" class="red">No slip</td></tr></tbody></table></div></div>
+  <div class="card"><h2>Site jobs <small>sent by Customer Service</small></h2><div class="scroll"><table class="stack"><thead><tr><th>Job</th><th>When</th><th>Where it is</th></tr></thead><tbody>${S.jobs.filter(j=>j.sent).sort((x,y)=>(x.stage==='Done')-(y.stage==='Done')).map(j=>`<tr><td data-l="Job"><b>${j.type}: ${esc(j.unit)}</b><small>${esc(j.who)}</small></td><td data-l="When">${esc(j.date)}${j.time?' · '+esc(j.time):''}</td><td data-l="Where it is">${esc(jobState(j))}</td></tr>`).join('')}</tbody></table></div></div>
+ </div>
+ <div class="card" id="msgs"><h2>Messages to approve <small>read each one first</small></h2>${msgsHtml()}</div></div>`;
+};
+function msgsHtml(){
+ const n=S.msgs.filter(m=>!m.sent&&m.on).length;
+ return S.msgs.map((m,i)=>m.sent?`<div style="border-top:1px solid var(--line);padding:10px 0"><b>${esc(m.to)}</b> <small style="color:var(--mute)">(${m.role})</small><div class="ok" style="margin:6px 0 0">Approved at ${m.sent}. Prototype: not actually sent.</div></div>`:`<div style="border-top:1px solid var(--line);padding:10px 0"><label style="display:flex;gap:10px;align-items:center;font-weight:600;min-height:32px"><input type="checkbox" data-m="${i}" ${m.on?'checked':''} style="width:20px;height:20px;accent-color:#00463c"> ${esc(m.to)} <small style="font-weight:400;color:var(--mute)">(${m.role}) · ${esc(m.why)}</small></label><textarea class="inp" data-t="${i}" rows="3" style="margin-top:6px;font-size:14px">${esc(m.text)}</textarea></div>`).join('')+`<div style="margin-top:12px"><button class="btn pri" data-act="approve" ${n?'':'disabled'}>Approve and send ticked (${n})</button></div><p class="note" style="margin:10px 0 0">Slip reminders go out automatically from the wording Kelly approved once. Everything else waits here.</p>`;
+}
+
+/* ---------- CS: WhatsApp inbox (slips) ---------- */
+V['inbox']=()=>{
+ const s=S.slips.find(x=>x.id===S.slipSel)||S.slips.find(x=>x.status!=='done');
+ const list=S.slips.map(x=>`<button class="btn" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;width:100%;text-align:left;margin-bottom:8px;white-space:normal;${x===s?'border-color:var(--green2);border-width:2px':''}" data-act="slip:${x.id}"><span>${esc(x.tenant)}<small style="display:block;font-weight:400;color:var(--mute)">${x.unit} ${x.room} · ${x.recv}</small></span><span class="num">${rm(x.amt)}<small style="display:block;font-weight:400">${x.status==='match'?st('Waiting for bank match'):x.status==='attn'?st('Needs attention'):st('Waiting for tick')}</small></span></button>`).join('');
+ let det='<p class="note">All slips are done.</p>';
+ if(s){
+  const room=units[s.unit].rooms.find(r=>r[0]===s.room);
+  const kv=[['Amount read',`<b>RM ${rm(s.amt)}</b>`],['Date and reference',`${s.date} · ${esc(s.ref)}`],['Unit / room / tenant',`${s.unit} ${s.room} · ${esc(s.tenant)}`],['Rent due (from rent roll)',`FEB 2027: RM ${rm(room[2])} · JAN 2027 paid`],['This slip pays',`<b>FEB 2027 rent</b> (oldest unpaid month)`]];
+  let act='';
+  if(s.status==='match')act=`<div class="inline"><div><b>Bank line found:</b> ${s.date} ${esc(s.bank)} · RM ${rm(s.amt)}</div><div style="color:var(--mute);font-size:13px">Amount, date and name match.</div><div class="row-btns"><button class="btn pri" data-act="conf:${s.id}">Confirm</button><button class="btn" data-act="notline">Not this line</button></div></div>`;
+  else if(s.status==='attn')act=`<div class="warn" style="margin-top:10px">${esc(s.issue)}</div><div class="row-btns"><button class="btn pri" data-act="ask:${s.id}">Draft message to tenant</button>${s.id==='s4'?`<button class="btn" data-act="dupslip:${s.id}">Mark as duplicate</button>`:`<button class="btn" data-act="partial:${s.id}">Record RM600 rent + RM80 to next month</button>`}</div>`;
+  else act=`<div class="ok" style="margin-top:10px">Confirmed. ${st('Waiting for tick')} Reminders for this tenant stop for FEB.</div>`;
+  det=`<h2>${esc(s.tenant)} <small>received ${s.recv} on WhatsApp</small></h2><div class="scroll"><table>${kv.map(([k,v])=>`<tr><td style="color:var(--mute)">${k}</td><td style="text-align:right">${v}</td></tr>`).join('')}</table></div>${act}`;
+ }
+ const done=S.slips.filter(x=>x.status==='match').length;
+ return head('WhatsApp inbox: slips',['Customer Service'])+`<p class="note">Each slip is read, matched to a rent-due line and a bank line. Staff press Confirm; Accounts ticks it. Sample slips.</p>
+ <div class="grid-side"><div class="card"><h2>Slips</h2>${list}<button class="btn pri" style="width:100%" data-act="confall" ${done?'':'disabled'}>Confirm all clear matches (${done})</button></div><div class="card">${det}</div></div>`;
+};
+
+/* ---------- CS: Repairs ---------- */
+V['repairs']=()=>{
+ const pay={deduct:'Deduct from the owner’s rent (default)',owner:'Owner pays Hip Hip',tenant:'Tenant pays'};
+ const qt=S.quote.reduce((t,q)=>t+(+q[1]||0),0);
+ return head('Repairs and quotations',['Customer Service'])+sample+`<div class="grid2">
+ <div class="card"><h2>B29-12 Room 2: bathroom tap <small>Darren Lim</small></h2>
+  <div class="scroll"><table><tr><td style="color:var(--mute)">Quotation</td><td>Q-2701/0001 · RM180.00 · approved by Kelly 06/01</td></tr><tr><td style="color:var(--mute)">Repair done</td><td>12/01/2027 · MCW repair invoice raised the same day</td></tr><tr><td style="color:var(--mute)">On owner statement</td><td>JAN 2027, OUT side</td></tr></table></div>
+  <h3 style="font-size:15px;margin:14px 0 8px">How the repair is paid</h3>
+  ${Object.entries(pay).map(([k,t])=>`<label style="display:flex;gap:10px;align-items:center;min-height:40px"><input type="radio" name="pay" value="${k}" ${S.repairPay===k?'checked':''} style="width:18px;height:18px;accent-color:#00463c"> ${t}</label>`).join('')}
+  <div class="ok" style="margin-top:8px">${S.repairPay==='deduct'?'RM180.00 comes off January’s rent on the statement. The owner transfers nothing, and nothing stays open.':S.repairPay==='owner'?'RM180.00 stays open on the owner’s account until a bank line pays it. Use this only when there is no rent to deduct from.':'RM180.00 is charged to the tenant and collected with next month’s rent.'}</div>
+  <button class="btn sm" data-go="statements">See it on the statement</button>
+ </div>
+ <div class="card"><h2>B29-12 Room 1: aircond not cold <small>Arjun Pillai · received 08/01</small></h2>
+  ${!S.jobs[0].sent?`<p class="note" style="margin:0">Step 1: the site team inspects and reports before any quotation.</p>${siteForm('inspect','Send to site for inspection')}`:
+   !S.siteFindings?`<div class="ok">Sent to site for inspection: ${esc(S.jobs[0].date)}${S.jobs[0].time?' · '+esc(S.jobs[0].time):''}. Waiting for their report.</div>`:
+   !S.quoteSent?`<div class="ok">Site team findings: ${esc(S.jobs[0].findings)} · ${S.jobs[0].photos} photos in the unit folder. The items below come from their report.</div>
+  ${S.quote.map((q,i)=>`<div style="display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:8px;margin-bottom:8px"><input class="inp sm" data-qi="${i}" value="${esc(q[0])}" aria-label="Item"><input class="inp sm amt" data-qa="${i}" value="${q[1]}" inputmode="decimal" aria-label="Amount"></div>`).join('')}
+  <div style="display:flex;justify-content:space-between;margin:6px 0 12px"><span>Total</span><b class="num">RM ${rm(qt)}</b></div>
+  <div class="row-btns"><button class="btn" data-act="qadd">Add item</button><button class="btn pri" data-act="qsend">Send for approval</button></div>`:
+   !S.quoteApproved?`<div class="ok">Quotation Q-2702/0001 for RM ${rm(qt)} is waiting for Kelly on Today, under Messages to approve.</div>`:
+   !S.jobs.some(j=>j.id==='j6')?`<div class="ok">Kelly approved Q-2702/0001 (RM ${rm(qt)}). Send the repair to the site team.</div>${siteForm('dorepair','Send repair to site')}`:
+   `<div class="ok">Repair sent to site: ${esc(S.jobs.find(j=>j.id==='j6').date)}. Once they mark it done, the MCW repair invoice is raised.</div>`}
+ </div></div>`;
+};
+
+/* ---------- CS: Tenancy end and deposits ---------- */
+V['tenend']=()=>{
+ const dep=3750,dsum=S.ded.reduce((t,d)=>t+(+d[1]||0),0),left=r2(dep-dsum);
+ const opts={renew:'Renewed: key in the new dates',end:'Ending: refund less deductions',wait:'Ending: waiting for the final utility bill'};
+ return head('Tenancy end and deposits',['Customer Service'])+sample+`<div class="card" style="margin-bottom:14px"><h2>Tenancies ended or ending</h2><div class="scroll"><table class="stack"><thead><tr><th>Unit / room</th><th>Tenant</th><th>Agreement end</th><th class="num">Deposit held</th><th></th></tr></thead><tbody>
+  <tr><td data-l="Unit"><b>B20-10 Paradiso</b></td><td data-l="Tenant">Muhammad Aiman<small>still paying rent</small></td><td data-l="End" class="${S.tenDecided?'':'red'}">${S.tenDecided?esc(S.tenDecided):'31/12/2025, passed'}</td><td data-l="Deposit" class="num">${rm(dep)}</td><td><button class="btn sm" data-act="tsel">Open</button></td></tr>
+  <tr><td data-l="Unit"><b>B27-08 Paradiso</b></td><td data-l="Tenant">on file</td><td data-l="End" class="red">31/08/2026, passed</td><td data-l="Deposit" class="num">to confirm</td><td>${S.jobs.some(j=>j.id==='j5')?'<span class="st">Sent to site</span>':'<button class="btn sm" data-act="t27">Send to site</button>'}</td></tr>
+  ${S.moveOut?`<tr><td data-l="Unit"><b>B12-12 Room 2</b></td><td data-l="Tenant">Rahul Menon<small>site inspection received 05/02</small></td><td data-l="End">05/02/2027, moved out</td><td data-l="Deposit" class="num">1,500.00</td><td data-l="Site">Deductions RM${rm(S.moveOut.ded)} · meters TNB ${esc(S.moveOut.m[0])}, water ${esc(S.moveOut.m[1])} · keys back: ${esc(S.moveOut.keys)}</td></tr>`:''}
+  <tr><td data-l="Unit"><b>B29-12 Room 3</b></td><td data-l="Tenant">Hafiz Rahman</td><td data-l="End">31/07/2027</td><td data-l="Deposit" class="num">980.00</td><td></td></tr></tbody></table></div></div>
+ ${S.t27&&!S.jobs.some(j=>j.id==='j5')?`<div class="card" style="margin-bottom:14px"><h2>B27-08 Paradiso: move-out inspection</h2><p class="note" style="margin:0">The site team inspects, takes final meter readings and collects keys. Their report comes back here as deposit deductions.</p>${siteForm('moveout','Send move-out to site')}</div>`:''}
+ <div class="grid2"><div class="card"><h2>B20-10: renewed or ending?</h2>
+  ${Object.entries(opts).map(([k,t])=>`<label style="display:flex;gap:10px;align-items:center;min-height:40px"><input type="radio" name="dec" value="${k}" ${S.tenDec===k?'checked':''} style="width:18px;height:18px;accent-color:#00463c"> ${t}</label>`).join('')}
+  ${S.tenDec==='renew'?`<div class="form" style="margin-top:10px"><label class="f">New start<input class="inp" value="01/01/2026" readonly></label><label class="f">New end<input class="inp" id="newEnd" value="${esc(S.newEnd)}"></label></div><p class="note" style="margin-top:10px">Deposit stays held. The renewal goes to New tenancy; any renewal fee follows the fee table.</p><button class="btn pri" data-act="renew">Save renewal</button>`:
+  `<div class="scroll" style="margin-top:10px"><table>${S.ded.map((d,i)=>`<tr><td><input class="inp sm" data-di="${i}" value="${esc(d[0])}" aria-label="Deduction"></td><td style="width:130px"><input class="inp sm amt" data-da="${i}" value="${d[1]}" inputmode="decimal" aria-label="Amount"></td></tr>`).join('')}
+  <tr><td>Deposit held</td><td class="num">${rm(dep)}</td></tr><tr><td><b>${left>=0?'Refund to tenant':'Tenant still owes'}</b></td><td class="num"><b class="${left<0?'red':''}">${rm(Math.abs(left))}</b></td></tr></table></div>
+  <div class="row-btns" style="margin-top:10px"><button class="btn" data-act="dadd">Add deduction</button><button class="btn pri" data-act="tsend">${S.tenDec==='wait'?'Hold until final bill':'Send to Accounts'}</button></div>`}
+ </div>
+ <div class="card"><h2>Rules on this screen</h2><ul style="margin:0;padding-left:18px;line-height:1.8"><li>Renewed or ending is asked first. A tenant who is still paying usually means a renewal.</li><li>Every fee kept from a deposit needs its invoice first.</li><li>Deductions can be more than the deposit: the tenant then owes the difference.</li><li>A refund can wait for the final TNB and water bill.</li></ul></div></div>`;
+};
+
+/* ---------- Accounts: Today ---------- */
+V['acc-today']=()=>{
+ const red=monthUnits().filter(u=>u[2]);
+ const att=bankAttn().map(b=>[`Bank ${b.d}`,`${b.text} RM${rm(b.amt)}: ${b.why}`,'Fix','go:bank']).concat(red.map(u=>[u[0],u[2],'Open','go:monthend']));
+ const tick=S.bank.filter(b=>b.status==='Waiting for tick'&&!b.gone).length;
+ return head('Today',['Mon 1 Feb 2027','Accounts'])+sample+
+ `<div class="kpis">${kpi(att.length,'Needs attention','only things a person must fix','#att',true)}${kpi(tick,'Bank lines to tick','categorised, ready for SQL','bank')}${kpi(3,'Open credits','money not yet knocked off','receipts')}${kpi(S.arrears.length,'Arrears','rent or deposit still owed','receipts')}</div>
+ <div class="grid2"><div class="card" id="att"><h2>Needs attention <small>one button per row</small></h2><div class="scroll"><table class="stack"><thead><tr><th>Where</th><th>What is wrong</th><th></th></tr></thead><tbody>${att.map(a=>`<tr><td data-l="Where"><b>${esc(a[0])}</b></td><td data-l="What is wrong" class="red">${esc(a[1])}</td><td><button class="btn sm" data-act="${a[3]}">${a[2]}</button></td></tr>`).join('')||'<tr><td colspan="3">Nothing needs attention.</td></tr>'}</tbody></table></div></div>
+ <div class="card"><h2>To do today</h2>${[['Tick bank lines',`${tick} ready, "Tick all clear"`,'bank'],['Split receipts',S.splitSaved?'All split':'1 receipt with deposit and fees','receipts'],['From Customer Service',`${S.confirmed+3} rent slips confirmed`,'bank'],['January month-end',`${75-red.length} of 75 units ready`,'monthend']].map(r=>`<div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)"><div><b style="display:block">${r[0]}</b><span style="color:var(--mute);font-size:13.5px">${r[1]}</span></div><button class="btn sm" data-go="${r[2]}">Open</button></div>`).join('')}</div></div>`;
+};
+
+/* ---------- Accounts: Bank lines ---------- */
+V['bank']=()=>{
+ const rows=S.bank.filter(b=>!b.gone);
+ const tick=rows.filter(b=>b.status==='Waiting for tick').length;
+ const other=`<div class="card"><h2>Other bank lines, JANUARY 2027 <small>category suggested by account number or payee table</small></h2><div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Bank line</th><th class="num">RM</th><th>Category</th><th>Owner or company</th><th>Status</th></tr></thead><tbody>${rows.map(b=>`<tr><td data-l="Date">${b.d}</td><td data-l="Bank line">${esc(b.text)}<small>${b.dir==='IN'?'money IN':'money OUT'}${b.ref?' · '+esc(b.ref):''}</small></td><td data-l="RM" class="num">${rm(b.amt)}</td><td data-l="Category">${b.cat?esc(b.cat):'<span class="red">Choose a category</span>'}${b.how?`<small>${esc(b.how)}</small>`:''}</td><td data-l="Owner">${b.who?esc(b.who):'<span class="red">Who is this?</span>'}${b.code?`<small>${esc(b.code)} · ${esc(b.posts)}</small>`:''}</td><td data-l="Status">${st(b.status,b.why)}${b.status==='Needs attention'?rowFix(b):''}</td></tr>`).join('')}</tbody></table></div>
+ <div class="row-btns" style="margin-top:12px"><button class="btn pri" data-act="tickall" ${tick?'':'disabled'}>Tick all clear (${tick})</button></div><p class="note" style="margin:8px 0 0">Ticked lines are posted to SQL Account at month-end. A line that needs attention can't be ticked.</p></div>`;
+ const rent=`<div class="card"><h2>Rent and payouts matched <small>38 lines, 8 shown</small></h2><div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Bank line</th><th>Unit / room</th><th>Rent month</th><th class="num">RM</th><th>Status</th></tr></thead><tbody>${S.rentLines.map(r=>`<tr><td data-l="Date">${r[0]}</td><td data-l="Bank line">${r[1]}</td><td data-l="Unit">${r[2]}</td><td data-l="Month">${r[3]}</td><td data-l="RM" class="num">${rm(r[4])}</td><td data-l="Status">${st(r[5])}</td></tr>`).join('')}</tbody></table></div><p class="note" style="margin:8px 0 0">Every rent line names its rent month, so a month can only be paid out once.</p></div>`;
+ return head('Bank lines',['January 2027','Accounts'])+sample+`<div class="tabs"><button class="${S.bankTab==='other'?'on':''}" data-tab="bank:other">Other bank lines (${rows.length})</button><button class="${S.bankTab==='rent'?'on':''}" data-tab="bank:rent">Rent and payouts (38)</button></div>`+(S.bankTab==='other'?other:rent);
+};
+function rowFix(b){
+ if(b.open==='payer')return `<div class="inline"><select class="inp sm" id="pp-${b.id}"><option value="">Choose payer…</option>${owners.map((o,i)=>`<option value="${i}">${esc(o.name)}</option>`).join('')}</select><label style="font-size:13px"><input type="checkbox" id="pf-${b.id}"> Proof photo attached</label><button class="btn sm pri" data-act="savepayer:${b.id}">Save</button></div>`;
+ if(b.open==='dup')return `<div class="inline"><input class="inp sm" id="dr-${b.id}" placeholder="Reason, e.g. two separate IWK bills"><div class="row-btns"><button class="btn sm pri" data-act="notdup:${b.id}">Not a duplicate</button><button class="btn sm" data-act="isdup:${b.id}">It is a duplicate</button></div></div>`;
+ if(b.open==='claim')return `<div class="inline"><label style="font-size:13px"><input type="checkbox" id="cf-${b.id}"> Claim form attached</label><select class="inp sm" id="cs-${b.id}"><option value="">Company expense</option><option value="B29-12">For an owner unit: B29-12 Paradiso</option></select><button class="btn sm pri" data-act="saveclaim:${b.id}">Save</button></div>`;
+ const lbl={payer:'Assign payer',dup:'Check duplicate',claim:'Attach claim'}[b.act];
+ return `<div style="margin-top:6px"><button class="btn sm" data-act="open:${b.id}">${lbl}</button></div>`;
+}
+
+/* ---------- Accounts: Payees ---------- */
+V['payees']=()=>head('Payees and categories',['Accounts'])+sample+`<div class="grid2"><div class="card"><h2>Payee and keyword table</h2><div class="scroll"><table class="stack"><thead><tr><th>Bank text contains</th><th>Category</th><th>Posts to</th></tr></thead><tbody>${[['HOORAY','Referral fee','GL 930-000 (company)'],['HLB + loan 1 reference','Loan: HLB loan 1, expected RM1,850.00','GL 470-001 only'],['HLB + loan 2 reference','Loan: HLB loan 2','GL 470-004 only'],['STAFF CLAIM','Staff claim, claim form required','GL 610-200, or an owner unit'],['IWK, INDAH WATER','Bill paid for owner: IWK','Owner 300- code, Cash Book PV'],['TNB','Bill paid for owner: TNB','Owner 300- code, Cash Book PV'],['RANHILL, SAJ','Bill paid for owner: water','Owner 300- code, Cash Book PV']].map(r=>`<tr><td data-l="Contains">${r[0]}</td><td data-l="Category">${r[1]}</td><td data-l="Posts to">${r[2]}</td></tr>`).join('')}</tbody></table></div></div>
+ <div class="card"><h2>How utility bills find their unit</h2><p style="margin-top:0">The keyword gives the category. The <b>account number in the JomPAY reference</b> gives the unit, from the numbers kept in Units and fees.</p><div class="ok">JOMPAY IWK · Ref IWK 5541203 → B29-12 Paradiso → 300-T0002</div><button class="btn sm" data-go="units">Open Units and fees</button></div></div>`;
+
+/* ---------- Accounts: Receipts and credits ---------- */
+V['receipts']=()=>{
+ const tot=S.split.reduce((t,l)=>t+(+l[1]||0),0),left=r2(1180-tot);
+ const goes=t=>(feeTypes.find(f=>f.t===t)||{}).to||'';
+ const split=`<div class="grid2"><div class="card"><h2>Split a receipt <small>10/01/2027 IBG HAFIZ RAHMAN · RM1,180.00 · matched to bank</small></h2>
+  <p style="margin-top:0">B29-12 Paradiso, Room 3 · owner TAN MEI LING (PARADISO), 300-T0002</p>
+  <div class="scroll"><table><thead><tr><th>Line type</th><th class="num">RM</th><th>Goes to</th></tr></thead><tbody>${S.split.map((l,i)=>`<tr><td><select class="inp sm" data-st="${i}">${feeTypes.filter(f=>!['Agent fee','TMS','Repair'].includes(f.t)).map(f=>`<option ${f.t===l[0]?'selected':''}>${f.t}</option>`).join('')}</select></td><td style="width:120px"><input class="inp sm amt" data-sa="${i}" value="${l[1]}" inputmode="decimal" aria-label="Amount"></td><td>${esc(goes(l[0]))}</td></tr>`).join('')}
+  <tr><td><b>Left to split</b></td><td class="num"><b class="${left?'red':''}">${rm(left)}</b></td><td></td></tr></tbody></table></div>
+  <div class="row-btns" style="margin-top:10px"><button class="btn" data-act="sadd">Add line</button><button class="btn pri" data-act="ssave" ${left||S.splitSaved?'disabled':''}>${S.splitSaved?'Saved':'Save split'}</button></div>
+  <p class="note" style="margin:8px 0 0">"Goes to" comes from the fee table: the stamping fee is Hip Hip's, not the owner's.</p></div>
+  <div class="card"><h2>Deposit on this tenancy</h2><div class="scroll"><table><tr><td>Security deposit due</td><td class="num">900.00</td></tr><tr><td>Received (this receipt)</td><td class="num">600.00</td></tr><tr><td><b>Still due</b></td><td class="num"><b class="red">300.00</b></td></tr><tr><td>Utility deposit due / received</td><td class="num">380.00 / 380.00</td></tr></table></div><p class="note">Deposits often arrive in parts. What is still due shows in Arrears.</p></div></div>`;
+ const credits=`<div class="card"><h2>Open credits <small>owners</small></h2><div class="scroll"><table class="stack"><thead><tr><th>Owner</th><th>Open item</th><th class="num">Open (RM)</th><th>Age</th><th>Status</th></tr></thead><tbody>
+  ${S.repairPay==='owner'?`<tr><td data-l="Owner">B29-12 · 300-T0002</td><td data-l="Item">Repair invoice MCW (Q-2701/0001), owner to pay</td><td data-l="Open" class="num">180.00</td><td data-l="Age">20 days</td><td data-l="Status">${st('Waiting for bank match')}</td></tr>`:''}
+  <tr><td data-l="Owner">A19-04 · 300-C0021</td><td data-l="Item">Owner owes after agent fee (carried to FEB)</td><td data-l="Open" class="num">455.40</td><td data-l="Age">new</td><td data-l="Status">${st('Waiting for bank match')}</td></tr>
+  <tr><td data-l="Owner">B20-10 · 300-W0009</td><td data-l="Item">Receipt 26/01 RM1,650.00, RM150.00 not split</td><td data-l="Open" class="num">150.00</td><td data-l="Age">6 days</td><td data-l="Status">${st('Needs attention','Split the rest')}</td></tr></tbody></table></div></div>`;
+ const arr=`<div class="card"><h2>Arrears <small>from the monthly rent-due lines</small></h2><div class="scroll"><table class="stack"><thead><tr><th>Unit / room</th><th>Tenant</th><th>For</th><th class="num">Due</th><th class="num">Paid</th><th class="num">Owed</th><th class="num">Days late</th><th>Note</th></tr></thead><tbody>${S.arrears.map(a=>`<tr><td data-l="Unit"><b>${a[0]}</b></td><td data-l="Tenant">${a[1]}</td><td data-l="For">${a[2]}</td><td data-l="Due" class="num">${rm(a[3])}</td><td data-l="Paid" class="num">${rm(a[4])}</td><td data-l="Owed" class="num ${a[5]>30?'red':''}">${rm(a[3]-a[4])}</td><td data-l="Days late" class="num ${a[5]>30?'red':''}">${a[5]||'–'}</td><td data-l="Note">${a[6]}</td></tr>`).join('')}</tbody></table></div><p class="note" style="margin:8px 0 0">Red only past 30 days. Customer Service chases from this list.</p></div>`;
+ return head('Receipts and credits',['January 2027','Accounts'])+sample+`<div class="tabs">${[['split','Split a receipt'],['credits','Open credits'],['arrears','Arrears']].map(([k,t])=>`<button class="${S.recTab===k?'on':''}" data-tab="rec:${k}">${t}</button>`).join('')}</div>`+(S.recTab==='split'?split:S.recTab==='credits'?credits:arr);
+};
+
+/* ---------- Accounts: Statements ---------- */
+V['statements']=()=>{
+ const R=statement(S.stUnit),o=owners[R.u.owner];
+ const n=Math.max(R.ins.length,R.outs.length);
+ const side=(rows,t,l)=>`<div><h3 style="text-align:center;font-size:14px;padding:8px;border-bottom:1px solid #dfe5e1">${l}</h3><div class="scroll"><table><thead><tr><th>Date</th><th>Description</th><th class="num">RM</th></tr></thead><tbody>${rows.map(r=>`<tr><td style="white-space:nowrap">${r[0]}</td><td>${esc(r[1])}${r[3]?`<small>${esc(r[3])}</small>`:''}</td><td class="num">${rm(r[2])}</td></tr>`).join('')}${'<tr><td>&nbsp;</td><td></td><td></td></tr>'.repeat(n-rows.length)}<tr><td></td><td><b>TOTAL ${l}</b></td><td class="num"><b>${rm(t)}</b></td></tr></tbody></table></div></div>`;
+ return head('Statements',['January 2027','Accounts'])+`<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin-bottom:12px"><label class="f">Owner (all codes)<select class="inp" id="stUnit">${Object.keys(units).map(k=>`<option value="${k}" ${k===S.stUnit?'selected':''}>${esc(owners[units[k].owner].name)} · ${k}</option>`).join('')}</select></label><span class="note" style="margin:0">Codes included: ${o.code}</span></div>
+ ${R.pending?`<div class="warn">${R.pending} bank line for this unit is still waiting for tick. It is included below, and month-end holds this unit until it's ticked. <button class="btn sm" data-go="bank">Open bank lines</button></div>`:''}
+ <div style="background:#fff;color:#1b2320;border:1px solid var(--line);border-radius:12px;padding:clamp(14px,3vw,28px)"><h2 style="text-align:center;font-size:19px">HIP HIP MANAGEMENT SDN BHD</h2><p style="text-align:center;font-weight:600;font-size:13.5px;margin:2px 0 14px">MONTHLY STATEMENT · JANUARY 2027 · ${esc(R.u.name)} · ${esc(o.name)}</p>
+ <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));border-top:2px solid #1b2320">${side(R.ins,R.tIn,'IN')}${side(R.outs,R.tOut,'OUT')}</div>
+ <div style="max-width:520px;margin-left:auto;font-size:14px"><div style="display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #e6ebe8"><span>Closing balance at 31 Jan 2027${R.closing<0?' (owed by owner)':''}</span><b class="num" style="${R.closing<0?'color:#c23b26':''}">${rm(R.closing)}</b></div><div style="display:flex;justify-content:space-between;gap:12px;padding:8px 0"><span>Deposit held (not part of the balance)<small style="display:block;color:#5b6b64">${esc(R.u.deposit[1])}</small></span><b class="num">${rm(R.u.deposit[0])}</b></div></div>
+ <p style="font-size:12.5px;color:#5b6b64;margin:10px 0 0">Room, tenant name and tenancy period only. No IC, phone or bank numbers.</p></div>
+ <details class="card" style="margin-top:14px"><summary style="cursor:pointer;font-weight:600;padding:4px 0">Show the working</summary><ul style="line-height:1.8;padding-left:18px"><li>TMS is worked out on the <b>agreed rent in the tenancy agreements</b> (RM${rm(R.rent)}), not on cash received, so a tenant's repair deduction doesn't reduce it: ${R.t.rate}% × ${rm(R.rent)} = ${rm(R.t.raw)}${R.t.cap?`; cap RM${rm(R.t.cap)} from the management agreement → <b>${rm(R.t.fee)}</b>`:' (no cap)'}</li><li>Payout rule: deduct everything first, then pay out only what is left above zero. ${R.payout?`Left: RM${rm(R.payout)}, paid out.`:`Left: RM${rm(R.closing)}, so <b>no payout</b>; the owner owes this and it carries to February.`}</li>${S.stUnit==='B29-12'?`<li>Repair RM180.00: ${S.repairPay==='deduct'?'deducted from rent (default), nothing left open.':S.repairPay==='owner'?'owner pays Hip Hip, so it is not on this statement and stays open until paid.':'charged to the tenant.'} <a href="#repairs" style="color:var(--green2)">Change</a></li>`:''}</ul></details>`;
+};
+
+/* ---------- Accounts: Month-end (with SQL export) ---------- */
+V['monthend']=()=>{
+ const all=monthUnits(),red=all.filter(u=>u[2]),show=S.meFilter==='red'?red:all;
+ const ready=75-red.length;
+ const checks=[['Same unit, payee, amount and month',S.meDup==='open'?'B34-12: repair RM2,950.00 twice':'No duplicates',S.meDup==='open'],['Each rent month paid out once','B18-07: DEC 2026 rent paid out twice',true],['Bank lines all ticked',bankAttn().length+S.bank.filter(b=>b.status==='Waiting for tick'&&!b.gone).length?`${S.bank.filter(b=>!b.gone&&b.status!=='Posted').length} not ticked yet`:'All ticked',S.bank.some(b=>!b.gone&&b.status!=='Posted')],['Document numbers against SQL Account','No repeats (TMS-2608/0001 fixed in December)',false],['Payouts on the bank statement','All JAN payouts matched',false]];
+ return head('Month-end',['January 2027','Accounts'])+sample+`<div class="kpis" style="grid-template-columns:repeat(3,minmax(0,1fr))">${kpi(ready+' of 75','Units ready','all checks passed','#me')}${kpi(red.length,'Units held','need a fix or Kelly’s reason','#me',true)}${kpi(S.exported?'Done':'Not yet','SQL Account file','export after approval','#me')}</div>
+ <div class="col" id="me"><div class="card"><h2>Checks before Kelly approves</h2><div class="scroll"><table class="stack"><thead><tr><th>Check</th><th>Result</th><th>Status</th></tr></thead><tbody>${checks.map(c=>`<tr><td data-l="Check">${c[0]}</td><td data-l="Result" class="${c[2]?'red':''}">${c[1]}</td><td data-l="Status">${c[2]?st('Needs attention'):'Passed'}</td></tr>`).join('')}</tbody></table></div></div>
+ <div class="card"><h2>Units <small>${S.meFilter==='red'?'only units held':'all units (8 of 75 shown)'}</small></h2><div class="tabs"><button class="${S.meFilter==='red'?'on':''}" data-tab="me:red">Held (${red.length})</button><button class="${S.meFilter==='all'?'on':''}" data-tab="me:all">All</button></div>
+ <div class="scroll"><table class="stack"><thead><tr><th>Unit</th><th>Owner</th><th>Check result</th><th></th></tr></thead><tbody>${show.map(u=>`<tr><td data-l="Unit"><b>${u[0]}</b></td><td data-l="Owner">${u[1]}</td><td data-l="Result" class="${u[2]?'red':''}">${u[2]||'All checks passed'}</td><td>${u[3]==='dup'?'<button class="btn sm" data-act="medup">Remove duplicate</button>':u[3]==='bank'?'<button class="btn sm" data-go="bank">Bank lines</button>':u[3]==='ten'?'<button class="btn sm" data-act="go:tenend">Tenancy end</button>':u[3]==='paid2'?'<button class="btn sm" data-act="reason">Approve with reason</button>':''}</td></tr>`).join('')||'<tr><td colspan="4">No units held.</td></tr>'}</tbody></table></div>
+ <div style="display:grid;gap:8px;margin-top:12px"><button class="btn pri" data-act="approve-me" ${S.approved?'disabled':''}>${S.approved?`Approved: ${S.approved} units written to owner files`:`1. Kelly approves ${ready} ready units`}</button><button class="btn" data-act="export" ${S.approved&&!S.exported?'':'disabled'}>2. Export SQL Account import file</button><button class="btn" data-act="lock" ${S.exported?'':'disabled'}>3. Lock January</button></div>
+ <p class="note" style="margin:8px 0 0">Held units go out later, once fixed. The SQL Account file is the old Accounting link, now the last step here.</p></div></div>`;
+};
+
+/* ---------- Accounts: Owners ---------- */
+V['owners']=()=>head('Owners',['Accounts'])+sample+`<div class="grid2"><div class="card"><h2>Owner master list <small>one owner = one 300- code</small></h2><div class="scroll"><table class="stack"><thead><tr><th>Owner: NAME (PROPERTY)</th><th>300- code</th><th>Units</th></tr></thead><tbody>${owners.map(o=>`<tr><td data-l="Owner">${esc(o.name)}</td><td data-l="Code">${o.code}</td><td data-l="Units">${esc(o.units)}</td></tr>`).join('')}</tbody></table></div><p class="note" style="margin:8px 0 0">Owners with several codes, or none, are fixed in the December clean-up, not here.</p></div>
+ <div class="card"><h2>Add an owner <small>search first</small></h2><label class="f">Search name or code<input class="inp" id="osearch" placeholder="e.g. TAN or 300-T"></label><div id="ores" class="note" style="margin:8px 0"></div><label class="f">Name, as NAME (PROPERTY)<input class="inp" id="oname"></label><p class="note" style="margin:8px 0">Next free code: <b>300-H0016</b> (checked against SQL Account)</p><button class="btn pri" data-act="oadd">Add owner</button></div></div>`;
+
+/* ---------- Accounts: Units and fees ---------- */
+V['units']=()=>{
+ const u=units[S.uUnit];
+ return head('Units and fees',['Accounts'])+sample+`<label class="f" style="max-width:340px;margin-bottom:12px">Unit<select class="inp" id="uUnit">${Object.keys(units).map(k=>`<option value="${k}" ${k===S.uUnit?'selected':''}>${units[k].name}</option>`).join('')}</select></label>
+ <div class="grid2"><div class="col"><div class="card"><h2>TMS rate and cap <small>default 10% of the agreed rent</small></h2><p class="note" style="margin:0 0 8px">Worked out on the rent in the tenancy agreement, before any tenant deductions. A different rate or a cap needs a reason.</p><div class="scroll"><table class="stack"><thead><tr><th>From</th><th>Rate</th><th>Cap</th><th>Set by</th><th>Reason</th></tr></thead><tbody>${u.tms.map(t=>`<tr><td data-l="From">${t.from}</td><td data-l="Rate">${t.rate}%</td><td data-l="Cap">${t.cap?'RM'+rm(t.cap):'No cap'}</td><td data-l="By">${t.by}</td><td data-l="Reason">${esc(t.why)}</td></tr>`).join('')}</tbody></table></div>
+  <div class="form" style="margin-top:12px"><label class="f">From<input class="inp" id="tFrom" value="01/03/2027"></label><label class="f">Rate %<input class="inp" id="tRate" value="${u.tms[u.tms.length-1].rate}" inputmode="decimal"></label><label class="f">Cap RM (0 = no cap)<input class="inp" id="tCap" value="${u.tms[u.tms.length-1].cap}" inputmode="decimal"></label><label class="f">Reason (required)<input class="inp" id="tWhy" placeholder="e.g. Waived for MAR 2027"></label></div><button class="btn pri" data-act="tadd" style="margin-top:10px">Add change</button></div>
+ <div class="card"><h2>Utility account numbers <small>match JomPAY lines to this unit</small></h2><div class="scroll"><table>${u.util.map((x,i)=>`<tr><td>${x[0]}</td><td><input class="inp sm" data-ut="${i}" value="${esc(x[1])}" aria-label="${x[0]} account number"></td></tr>`).join('')}</table></div></div></div>
+ <div class="card"><h2>Fee types <small>whose money each fee is</small></h2><div class="scroll"><table class="stack"><thead><tr><th>Fee</th><th>Charged to</th><th>Income goes to</th><th>Invoice</th></tr></thead><tbody>${feeTypes.map((f,i)=>`<tr><td data-l="Fee"><b>${f.t}</b></td><td data-l="Charged to">${f.ch}</td><td data-l="Goes to"><select class="inp sm" data-fg="${i}">${goesOptions.map(g=>`<option ${g===f.to?'selected':''}>${g}</option>`).join('')}</select></td><td data-l="Invoice">${f.inv}</td></tr>`).join('')}</tbody></table></div><p class="note" style="margin:8px 0 0">Only rent, deposits and owner charges sit on an owner's 300- code. Fees kept from a deposit need their invoice first.</p></div></div>`;
+};
+
+/* ---------- Accounts: Opening balances and clean-up ---------- */
+V['opening']=()=>{
+ const done=S.cleanup.filter(c=>c[1]).length,conf=S.opening.filter(o=>o[3]).length;
+ return head('Opening balances and clean-up',['One-time, December 2026','Accounts'])+sample+`<div class="grid2"><div class="card"><h2>December clean-up <small>${done} of ${S.cleanup.length} done</small></h2><div style="height:8px;background:var(--soft);border-radius:4px;margin-bottom:10px"><div style="height:8px;width:${done/S.cleanup.length*100}%;background:var(--green2);border-radius:4px"></div></div>${S.cleanup.map((c,i)=>`<label style="display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)"><input type="checkbox" data-cu="${i}" ${c[1]?'checked':''} style="width:20px;height:20px;margin-top:2px;accent-color:#00463c"><span style="${c[1]?'color:var(--mute);text-decoration:line-through':''}">${esc(c[0])}</span></label>`).join('')}<p class="note" style="margin:10px 0 0">These are fixed before 1 January so they never show on January's Today.</p></div>
+ <div class="card"><h2>Opening balances on 1 Jan 2027 <small>${conf} of ${S.opening.length} confirmed</small></h2><div class="scroll"><table class="stack"><thead><tr><th>Unit</th><th>Owner</th><th class="num">Opening (RM)</th><th>Kelly OK</th></tr></thead><tbody>${S.opening.map((o,i)=>`<tr><td data-l="Unit"><b>${o[0]}</b></td><td data-l="Owner">${esc(o[1])}</td><td data-l="Opening" class="num">${rm(o[2])}</td><td data-l="Kelly OK"><input type="checkbox" data-ob="${i}" ${o[3]?'checked':''} style="width:20px;height:20px;accent-color:#00463c"></td></tr>`).join('')}</tbody></table></div><p class="note">Positive = held for the owner. Negative = owed by the owner. Loaded from the December workbook, not typed.</p><button class="btn pri" data-act="lockob" ${conf===S.opening.length&&done===S.cleanup.length?'':'disabled'}>Lock opening balances</button><p class="note" style="margin:8px 0 0">Turns on when every balance is confirmed and the clean-up list is done.</p></div></div>`;
+};
+
+/* ---------- Site team ---------- */
+const jobRow=j=>`<div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)"><div><b style="display:block">${j.type}: ${esc(j.unit)}</b><span style="color:var(--mute);font-size:13.5px">${j.date}${j.time?' · '+j.time:''} · ${esc(j.who)}</span><div style="margin-top:4px">${j.stage==='Done'?st('Posted').replace('Posted','Done'):j.stage==='Ready'||j.stage==='Inspect and report'?`<span class="st">${j.stage}</span>`:`<span class="st">${esc(j.stage)}</span>`}</div></div><button class="btn sm ${j.stage==='Done'?'':'pri'}" data-act="job:${j.id}">${j.stage==='Done'?'View':'Open'}</button></div>`;
+V['site-today']=()=>{
+ const open=S.jobs.filter(j=>j.sent&&j.stage!=='Done');
+ const today=open.filter(j=>j.date==='Mon 1 Feb'),wait=open.filter(j=>!['Ready','Inspect and report'].includes(j.stage));
+ return head('Today',['Mon 1 Feb 2027','Site team'])+sample+`<div class="kpis" style="grid-template-columns:repeat(3,minmax(0,1fr))">${kpi(today.length,'Jobs today','go to the unit','#jobs')}${kpi(open.length,'This week','repairs, move-ins, move-outs','#jobs')}${kpi(wait.length,'Waiting on the office','approval or payment','#jobs')}</div>
+ <div class="card" id="jobs"><h2>Jobs this week <small>by date</small></h2>${open.map(jobRow).join('')||'<p class="note">No open jobs.</p>'}</div>
+ <p class="note" style="margin-top:12px">Photos, meter readings and signed forms go straight into each unit's Drive folder. Tenant phone numbers show only on the job, never in lists.</p>`;
+};
+const siteList=(type,title,txt)=>()=>head(title,['Site team'])+`<p class="note">${txt}</p><div class="card">${S.jobs.filter(j=>j.sent&&j.type===type).map(jobRow).join('')||'<p class="note">None this week.</p>'}</div>`;
+V['site-repairs']=siteList('Repair','Repairs','Inspect and report first. A repair is done only after Kelly approves the quotation, except emergencies.');
+V['site-movein']=siteList('Move-in','Move-in','Keys are handed over only after Accounts confirms the deposit and first month\u2019s rent.');
+V['site-moveout']=siteList('Move-out','Move-out','Your inspection goes to Customer Service as the deposit deductions.');
+V['site-job']=()=>{
+ const j=S.jobs.find(x=>x.id===S.jobSel)||S.jobs[0];
+ const lockKeys=j.type==='Move-in'&&!j.depositOK;
+ const steps=j.steps.map((t,i)=>{const dis=lockKeys&&i===4;return `<label style="display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);${dis?'opacity:.5':''}"><input type="checkbox" data-js="${i}" ${j.done[i]?'checked':''} ${dis||j.stage==='Done'?'disabled':''} style="width:22px;height:22px;margin-top:1px;accent-color:#00463c"><span>${esc(t)}${dis?'<small class="red" style="display:block">Locked until Accounts confirms payment</small>':''}</span></label>`}).join('');
+ const photos=`<label class="btn" style="display:inline-flex;align-items:center;gap:8px;margin-top:10px">Add photos<input type="file" accept="image/*" multiple data-jp="1" style="display:none"></label> <span class="note">${j.photos} photo${j.photos===1?'':'s'} added</span>`;
+ let extra='';
+ if(j.type==='Repair'&&j.id!=='j6'&&j.stage==='Inspect and report')extra=`<label class="f" style="margin-top:12px">What is wrong<textarea class="inp" rows="3" data-jf="1" placeholder="e.g. Low gas, filter clogged, remote fine">${esc(j.findings)}</textarea></label><p class="note" style="margin:10px 0 6px">Parts and work needed (for the quotation)</p>${j.items.map((q,i)=>`<div style="display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:8px;margin-bottom:8px"><input class="inp sm" data-ji="${i}" value="${esc(q[0])}" aria-label="Item"><input class="inp sm amt" data-ja="${i}" value="${q[1]}" inputmode="decimal" aria-label="Estimate RM"></div>`).join('')}`;
+ if(j.meters)extra+=`<div class="form" style="margin-top:12px"><label class="f">TNB meter reading<input class="inp" inputmode="numeric" data-jm="0" value="${esc(j.meters[0])}"></label><label class="f">Water meter reading<input class="inp" inputmode="numeric" data-jm="1" value="${esc(j.meters[1])}"></label></div>`;
+ if(j.type==='Move-in')extra+=`<div class="${j.depositOK?'ok':'warn'}" style="margin-top:12px">${j.depositOK?'Accounts confirmed: deposit RM3,400.00 and FEB rent RM1,700.00 received. Keys can be handed over.':'Accounts has not confirmed the deposit and first rent yet. Do not hand over keys.'}</div>${j.depositOK?'':'<button class="btn sm" data-act="jpay">Prototype: Accounts confirms payment</button>'}`;
+ if(j.type==='Move-out')extra+=`<label class="f" style="margin-top:12px">Keys and cards returned<input class="inp" data-jk="1" value="${esc(j.keysBack)}" placeholder="e.g. 1 key, 1 card"></label><p class="note" style="margin:12px 0 6px">Damage found (becomes deposit deductions)</p>${j.damages.map((d,i)=>`<div style="display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:8px;margin-bottom:8px"><input class="inp sm" data-jdi="${i}" value="${esc(d[0])}" aria-label="Damage"><input class="inp sm amt" data-jda="${i}" value="${d[1]}" inputmode="decimal" aria-label="Estimate RM"></div>`).join('')}<button class="btn sm" data-act="jdadd">Add damage</button>`;
+ const label={Repair:j.id==='j6'?'Mark repair done':'Send findings to Customer Service','Move-in':'Complete move-in','Move-out':'Send inspection to Customer Service'}[j.type];
+ return head(`${j.type}: ${esc(j.unit)}`,['Site team'])+`<div class="grid2"><div class="card"><h2>Checklist <small>${j.done.filter(Boolean).length} of ${j.steps.length} done</small></h2>${steps}${j.stage==='Done'?'':photos}${extra}
+ ${j.stage==='Done'?'<div class="ok" style="margin-top:12px">Done. Saved to the unit folder.</div>':['Ready','Inspect and report'].includes(j.stage)?`<button class="btn pri" style="width:100%;margin-top:14px" data-act="jsend">${label}</button>`:`<div class="ok" style="margin-top:12px">${esc(j.stage)}.</div>`}</div>
+ <div class="card"><h2>Job details</h2><div class="scroll"><table><tr><td style="color:var(--mute)">When</td><td>${j.date}${j.time?' · '+j.time:''}</td></tr><tr><td style="color:var(--mute)">Tenant</td><td>${esc(j.who)}<small>${esc(j.phone)}</small></td></tr><tr><td style="color:var(--mute)">Access</td><td>${esc(j.access||'–')}</td></tr></table></div><button class="btn sm" data-go="site-today" style="margin-top:12px">Back to jobs</button></div></div>`;
+};
+
+/* ---------- simple next-round screens ---------- */
+const later=(t,txt)=>()=>head(t)+`<div class="card"><p style="margin:0 0 10px">${txt}</p><button class="btn pri" data-go="${S.role}-today">Back to Today</button></div>`;
+V['newten']=later('New tenancy','Next round: tenant details, rent-due lines created for every month of the lease, deposit due, and the agent fee worked out from the fee table.');
+V['reminders']=later('Slip reminders','Unchanged from your sample screen 10: 3 days before, on the due date, and 3 days after. Reminders stop once the slip is matched to the bank.');
+
+/* ---------- router and events ---------- */
+function route(){
+ let k=location.hash.slice(1);
+ if(!V[k])k=S.role+'-today';
+ S.role=roleOf(k);
+ $('#view').innerHTML=V[k]();
+ nav(k);
+}
+const go=k=>{if(k.startsWith('#')){const e=$(k);if(e)e.scrollIntoView({behavior:'smooth'});return}if(location.hash==='#'+k)route();else location.hash=k};
+const setRole=r=>{S.role=r;go(r+'-today')};
+$('#role').addEventListener('change',e=>setRole(e.target.value));
+$('#role-m').addEventListener('change',e=>setRole(e.target.value));
+
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.go){go(b.dataset.go);return}
+ if(b.dataset.tab){const [g,v]=b.dataset.tab.split(':');if(g==='bank')S.bankTab=v;if(g==='rec')S.recTab=v;if(g==='me')S.meFilter=v;route();return}
+ const a=b.dataset.act;if(!a)return;
+ const [cmd,arg]=a.split(':');
+ const bk=id=>S.bank.find(x=>x.id===id);
+ const nextSlip=()=>{const n=S.slips.find(x=>x.status!=='done');S.slipSel=n?n.id:''};
+ switch(cmd){
+  case 'go':go(arg);return;
+  case 'job':S.jobSel=arg;go('site-job');return;
+  case 't27':S.t27=true;break;
+  case 'tosite':{const day=$('#sd-'+arg).value,tm=$('#stm-'+arg).value.trim(),acc=$('#sa-'+arg).value.trim();if(!acc){toast('Add an access note so the site team can get in.');return}
+   if(arg==='inspect')Object.assign(S.jobs[0],{sent:true,date:day,time:tm,access:acc});
+   if(arg==='dorepair')S.jobs[0].stage='Done';
+   if(arg==='dorepair')S.jobs.push({id:'j6',sent:true,type:'Repair',unit:'B29-12 Room 1',who:'Arjun Pillai',phone:'012-555 0147',date:day,time:tm,access:acc,stage:'Ready',steps:STEPS.dorepair,done:STEPS.dorepair.map(()=>false),photos:0,findings:'Approved: '+S.quote.map(q=>q[0]).join(', '),items:[]});
+   if(arg==='moveout')S.jobs.push({id:'j5',sent:true,type:'Move-out',unit:'B27-08 Paradiso',who:'Tenant on file',phone:'on file',date:day,time:tm,access:acc,stage:'Ready',steps:STEPS.moveout,done:STEPS.moveout.map(()=>false),photos:0,meters:['',''],keysBack:'',damages:[]});
+   toast(`Sent to the site team for ${day}. It shows on their Today.`);break}
+  case 'jpay':S.jobs.find(x=>x.id===S.jobSel).depositOK=true;toast('Accounts confirmed payment. Keys can be handed over.');break;
+  case 'jdadd':S.jobs.find(x=>x.id===S.jobSel).damages.push(['',0]);break;
+  case 'jsend':{const j=S.jobs.find(x=>x.id===S.jobSel);const miss=j.steps.map((t,i)=>j.done[i]?'':t).filter(Boolean);
+   if(miss.length){toast('Still to do: '+miss[0]+(miss.length>1?` (+${miss.length-1} more)`:''));return}
+   if(!j.photos){toast('Add at least one photo first.');return}
+   if(j.meters&&(!j.meters[0]||!j.meters[1])){toast('Enter both meter readings.');return}
+   if(j.type==='Repair'&&j.id==='j6'){j.stage='Done';toast('Repair done. Customer Service sees it; the MCW repair invoice is raised.');break}
+   if(j.type==='Repair'){if(!j.findings.trim()){toast('Write what is wrong first.');return}S.quote=j.items.map(x=>[x[0],x[1]]);S.siteFindings=true;j.stage='Waiting for quotation approval';toast('Sent. Customer Service makes the quotation from your report.')}
+   if(j.type==='Move-in'){j.stage='Done';toast('Move-in done. Check-in form, photos and meter readings saved to the unit folder.')}
+   if(j.type==='Move-out'){if(!j.keysBack.trim()){toast('Enter the keys and cards returned.');return}S.moveOut={ded:j.damages.reduce((t,d)=>t+(+d[1]||0),0),m:j.meters,keys:j.keysBack};j.stage='Sent to Customer Service';toast('Sent. It shows on Tenancy end and deposits for the refund decision.')}
+   break}
+  case 'called':toast('Logged: called Helmi. The row stays until a slip or payment arrives.');return;
+  case 'slip':S.slipSel=arg;go('inbox');return;
+  case 'conf':S.slips.find(x=>x.id===arg).status='done';S.confirmed++;toast('Confirmed. Waiting for tick by Accounts; reminders stop for FEB.');nextSlip();break;
+  case 'confall':S.slips.filter(x=>x.status==='match').forEach(x=>{x.status='done';S.confirmed++});toast('All clear matches confirmed.');nextSlip();break;
+  case 'notline':toast('Prototype: staff would pick another bank line.');return;
+  case 'ask':{const s=S.slips.find(x=>x.id===arg);if(!S.msgs.some(m=>m.slip===arg))S.msgs.unshift({to:s.tenant,role:'tenant',why:'Slip to check',slip:arg,text:s.id==='s4'?`Hi ${s.tenant.split(' ')[0]}, we received the same slip twice, so we have recorded it once. Thank you, Hip Hip Management`:`Hi ${s.tenant.split(' ')[0]}, your slip shows RM680.00 but rent for Room 3 is RM600.00. Should we keep RM80.00 towards next month? Thank you, Hip Hip Management`,on:true});toast('Draft added to Messages to approve on Today.');return}
+  case 'dupslip':S.slips.find(x=>x.id===arg).status='done';toast('Marked as duplicate. Nothing recorded twice.');nextSlip();break;
+  case 'partial':S.slips.find(x=>x.id===arg).status='done';S.confirmed++;toast('Recorded: RM600 FEB rent, RM80 credit towards MAR.');nextSlip();break;
+  case 'approve':{const t=new Date().toTimeString().slice(0,5);let n=0;S.msgs.forEach(m=>{if(!m.sent&&m.on){m.sent=t;n++;if(m.role==='approval')S.quoteApproved=true}});toast(`${n} message${n>1?'s':''} approved. Prototype: nothing was sent.`);break}
+  case 'qadd':S.quote.push(['',0]);break;
+  case 'qsend':{const t=S.quote.reduce((s,q)=>s+(+q[1]||0),0);if(!(t>0)){toast('Add at least one item with an amount.');return}S.quoteSent=true;S.msgs.unshift({to:'Kelly',role:'approval',why:'Quotation Q-2702/0001',text:`Aircond repair, B29-12 Room 1 (Arjun Pillai): ${S.quote.map(q=>q[0]+' RM'+rm(+q[1]||0)).join(', ')}. Total RM${rm(t)}. Payer: owner, deducted from rent.`,on:true});toast('Sent for approval.');break}
+  case 'tsel':break;
+  case 'soon':toast('Prototype: B27-08 opens the same panel.');return;
+  case 'renew':{const v=($('#newEnd')||{}).value||'';if(!/^\d{2}\/\d{2}\/\d{4}$/.test(v)){toast('Enter the new end date as DD/MM/YYYY.');return}S.newEnd=v;S.tenDecided='Renewed to '+v;toast('Renewal saved. B20-10 is cleared on Today and Month-end.');break}
+  case 'dadd':S.ded.push(['',0]);break;
+  case 'tsend':S.tenDecided=S.tenDec==='wait'?'Ending, waiting for final bill':'Ending, sent to Accounts';toast(S.tenDec==='wait'?'Held: refund waits for the final utility bill.':'Sent to Accounts: fee invoices, knock-off, then refund.');break;
+  case 'open':bk(arg).open=bk(arg).act;break;
+  case 'savepayer':{const sel=$('#pp-'+arg),pf=$('#pf-'+arg);if(!sel.value){toast('Choose the payer first.');return}if(!pf.checked){toast('Attach the proof photo first.');return}const o=owners[+sel.value],x=bk(arg);Object.assign(x,{who:o.units,code:o.code,cat:x.cat||'Owner money in',posts:'Receipt (OR) on owner code',how:'Payer set by staff',status:'Waiting for tick',why:'',open:''});toast('Payer saved. Ready to tick.');break}
+  case 'saveclaim':{if(!$('#cf-'+arg).checked){toast('Attach the claim form first.');return}const x=bk(arg),u=$('#cs-'+arg).value;if(u)Object.assign(x,{who:'B29-12 Paradiso',code:'300-T0002',posts:'Cash Book PV, owner unit'});Object.assign(x,{status:'Waiting for tick',why:'',open:''});toast('Claim saved. Ready to tick.');break}
+  case 'notdup':{const r=$('#dr-'+arg).value.trim();if(!r){toast('Write the reason first.');return}Object.assign(bk(arg),{status:'Waiting for tick',why:'Not a duplicate: '+r,open:''});toast('Kept, with your reason.');break}
+  case 'isdup':bk(arg).gone=true;toast('Removed as a duplicate. It will not post.');break;
+  case 'tickall':S.bank.filter(x=>x.status==='Waiting for tick'&&!x.gone).forEach(x=>{x.status='Posted';x.why=''});toast('Ticked. These post to SQL Account at month-end.');break;
+  case 'sadd':S.split.push(['Rent',0]);S.splitSaved=false;break;
+  case 'ssave':S.splitSaved=true;toast('Split saved: deposits held on 300-T0002, stamping fee to Hip Hip.');break;
+  case 'medup':S.meDup='done';toast('Second RM2,950.00 repair line removed.');break;
+  case 'reason':toast('Prototype: Kelly types a reason, then the unit can be approved.');return;
+  case 'approve-me':{const red=monthUnits().filter(u=>u[2]).length;S.approved=75-red;toast(`${S.approved} units approved and written to owner files. ${red} held.`);break}
+  case 'export':S.exported=true;toast('Prototype: the SQL Account import file would download here.');break;
+  case 'lock':toast('January locked. Corrections now go into February as adjustments.');return;
+  case 'oadd':{const n=$('#oname').value.trim();if(!/^.+\(.+\)$/.test(n)){toast('Use the format NAME (PROPERTY).');return}owners.push({name:n.toUpperCase(),code:'300-H0016',units:'to link'});toast('Owner added with 300-H0016.');break}
+  case 'tadd':{const w=$('#tWhy').value.trim();if(!w){toast('A rate or cap change needs a reason.');return}units[S.uUnit].tms.push({from:$('#tFrom').value,rate:+$('#tRate').value||0,cap:+$('#tCap').value||0,by:'Kelly',why:w});toast('Change saved. Statements use the rate for each month.');break}
+  case 'lockob':toast('Opening balances locked. They can only be corrected by Kelly with a note.');return;
+  default:return;
+ }
+ route();
+});
+document.addEventListener('change',e=>{
+ const t=e.target,d=t.dataset;
+ if(d.m!==undefined){S.msgs[+d.m].on=t.checked;route();return}
+ if(d.js!==undefined){S.jobs.find(x=>x.id===S.jobSel).done[+d.js]=t.checked;route();return}
+ if(d.jp!==undefined){S.jobs.find(x=>x.id===S.jobSel).photos+=t.files.length;route();return}
+ if(t.name==='pay'){S.repairPay=t.value;route();return}
+ if(t.name==='dec'){S.tenDec=t.value;route();return}
+ if(t.id==='stUnit'){S.stUnit=t.value;route();return}
+ if(t.id==='uUnit'){S.uUnit=t.value;route();return}
+ if(d.st!==undefined){S.split[+d.st][0]=t.value;S.splitSaved=false;route();return}
+ if(d.fg!==undefined){feeTypes[+d.fg].to=t.value;toast('Fee table updated. Receipt splits follow it.');return}
+ if(d.cu!==undefined){S.cleanup[+d.cu][1]=t.checked;route();return}
+ if(d.ob!==undefined){S.opening[+d.ob][3]=t.checked;route();return}
+ if(d.ut!==undefined){units[S.uUnit].util[+d.ut][1]=t.value;return}
+ if(d.sa!==undefined||d.qa!==undefined||d.da!==undefined)route();
+});
+document.addEventListener('input',e=>{
+ const t=e.target,d=t.dataset;
+ if(d.t!==undefined)S.msgs[+d.t].text=t.value;
+ {const j=S.jobs.find(x=>x.id===S.jobSel);if(j){if(d.jf!==undefined)j.findings=t.value;if(d.ji!==undefined)j.items[+d.ji][0]=t.value;if(d.ja!==undefined)j.items[+d.ja][1]=parseFloat(t.value)||0;if(d.jm!==undefined)j.meters[+d.jm]=t.value;if(d.jk!==undefined)j.keysBack=t.value;if(d.jdi!==undefined)j.damages[+d.jdi][0]=t.value;if(d.jda!==undefined)j.damages[+d.jda][1]=parseFloat(t.value)||0}}
+ if(d.sa!==undefined){S.split[+d.sa][1]=parseFloat(t.value)||0;S.splitSaved=false}
+ if(d.qi!==undefined)S.quote[+d.qi][0]=t.value;
+ if(d.qa!==undefined)S.quote[+d.qa][1]=parseFloat(t.value)||0;
+ if(d.di!==undefined)S.ded[+d.di][0]=t.value;
+ if(d.da!==undefined)S.ded[+d.da][1]=parseFloat(t.value)||0;
+ if(t.id==='osearch'){const q=t.value.trim().toUpperCase();$('#ores').textContent=q?(owners.filter(o=>o.name.includes(q)||o.code.includes(q)).map(o=>o.name+' · '+o.code).join('; ')||'No owner found. You can add one.'):''}
+});
+addEventListener('hashchange',route);
+route();
+}
+</script>
+</body>
+</html>

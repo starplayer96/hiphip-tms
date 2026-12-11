@@ -1,0 +1,16 @@
+{
+  "projects": 26,
+  "owners": 58,
+  "units": 82,
+  "rooms": 58,
+  "tenants": 58,
+  "tenancies": 59,
+  "legacy_log_lines": 212,
+  "gaps": {
+    "Owner codes": 58,
+    "Units": 81,
+    "TMS rates": 37,
+    "TNB accounts": 32,
+    "Tenancies": 86
+  }
+}

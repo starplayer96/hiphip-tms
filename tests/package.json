@@ -1,0 +1,1 @@
+{ "name": "hiphip-tms-tests", "private": true, "type": "module", "scripts": { "test": "node test_db.mjs" }, "dependencies": { "@electric-sql/pglite": "0.2.17" } }

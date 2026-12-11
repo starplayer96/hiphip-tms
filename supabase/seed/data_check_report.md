@@ -1,0 +1,391 @@
+# Data check loaded (2026-12-11 12:39)
+
+## TMS rates: 37 loaded, 0 left for Kelly
+- A32-03 Paradiso: 10% of rent, no cap
+- B18-10 Paradiso: 10% of rent, no cap
+- B29-12 Paradiso: 10% of rent, no cap
+- B34-11 Paradiso: 10% of rent, no cap
+- 50 Pulai 5 Escadia: 10% of rent, no cap
+- B17-E7 One Medini: 10% of rent, no cap
+- D08-05 Season Larkin: 10% of rent, no cap
+- 14 Anggerik 6: 10% of rent, no cap
+- B08-13 Suria Mas: 10% of rent, no cap
+- 2-30-C Sentral Suites: 8% of rent, no cap
+- A24-06 Paradiso: excluded (director unit)
+- B07-09 Paradiso: excluded (director unit)
+- B13-12 Paradiso: excluded (director unit)
+- B22-09 Paradiso: excluded (director unit)
+- B25-09 Paradiso: excluded (director unit)
+- B25-12 Paradiso: excluded (director unit)
+- B30-12 Paradiso: excluded (director unit)
+- C02-05 Larkin Residence: excluded (owned by Hip Hip)
+- A06-01 Neu Suites: 10% of rent, no cap
+- 20 Akasia 5 (Desaru office): 10% of rent, no cap
+- B-01-06 Estana Court: 10% of rent, no cap
+- B21-07 The Pano: excluded (Hooray agreement)
+- A15-07 The Pano: excluded (Hooray agreement)
+- D19-12 Season Larkin: 15% of rent, no cap
+- D19-13 Season Larkin: 10% of rent, no cap
+- Blk 31 02-10 The Seeds: 10% of rent, no cap
+- 3 units: C03-17 / C02-17 / C02-19 Almas: 10% of rent, no cap
+- C22-14 Almas: 10% of rent, no cap
+- 17 Melati 1: 10% of rent, no cap
+- 26 Melati 9: 10% of rent, no cap
+- 21 Gunung Pulai 3: 10% of rent, no cap
+- 9 Melati 8: 10% of rent, no cap
+- 16 Jalan Akasia 4: 10% of rent, no cap
+- 3 Gunung Pulai 5 / 3 Gunung Pulai 6: 10% of rent, no cap
+- 71 Lavender 2: 10% of rent, no cap
+- 13 Jalan Orkid 4: 10% of rent, no cap
+- 8 Gunung Panti 7: 10% of rent, no cap
+
+## Owner codes: 88 loaded, 5 left for Kelly
+- B12-12 Paradiso: rent code 305-006
+- B18-08 Paradiso: rent code 305-D01
+- B18-09 Paradiso: rent code 305-D01
+- B34-09 Paradiso: rent code 305-L02
+- B34-10 Paradiso: rent code 305-L02
+- B34-11 Paradiso: rent code 305-L02
+- B34-12 Paradiso: rent code 305-L02
+- 50 Pulai 5 Escadia: rent code 305-A01
+- 52 Pulai 5 Escadia: rent code 305-A01
+- 54 Pulai 5 Escadia: rent code 305-A01
+- 56 Pulai 5 Escadia: rent code 305-A01
+- 14 Anggerik 6: rent code 305-T07
+- B08-13 Suria Mas: rent code 305-T05
+- B09-11 Suria Mas: rent code 305-T09
+- C12-11 Almas: rent code 305-Y01
+- 6 Pulai 12 Escadia: rent code 305-K02
+- 8 Pulai 12 Escadia: rent code 305-K02
+- 10 Pulai 12 Escadia: rent code 305-K02
+- A03-03A Paradiso: 300-W0014
+- A32-03 Paradiso: 300-L0018
+- B12-12 Paradiso: 300-O0014
+- B18-07 Paradiso: 300-A0016
+- B18-08 Paradiso: 300-D0006
+- B18-09 Paradiso: 300-D0003
+- B18-10 Paradiso: 300-D0007
+- B20-10 Paradiso: 300-W0009
+- B24-09 Paradiso: 300-H0001
+- B30-11 Paradiso: 300-C0010
+- B27-08 Paradiso: 300-T0026
+- B29-11 Paradiso: 300-S0003
+- B29-12 Paradiso: 300-T0002
+- B34-12 Paradiso: 300-L0028
+- B34-10 Paradiso: 300-L0029
+- B34-09 Paradiso: 300-L0030
+- B34-11 Paradiso: 300-L0035
+- 50 Pulai 5 Escadia: 300-A0024
+- 52 Pulai 5 Escadia: 300-A0021
+- 54 Pulai 5 Escadia: 300-A0022
+- 56 Pulai 5 Escadia: 300-A0023
+- S30-05 One Tebrau: 300-C0028
+- A19-04 Meridin: 300-C0015
+- A21-12 Meridin: 300-C0016
+- A28-14 Meridin: 300-C0011
+- C24-07 Almas: 300-C0018
+- D03-01-07 Tiara Desaru: 300-C0023
+- C14-08 Desaru Utama: 300-O0018
+- 17-05 Raffles Suites: 300-H0009
+- C24-09 Almas: 300-J0007
+- C25-08 Almas: 300-J0008
+- B18-05 Meridin: 300-J0005
+- 5 Gunung Panti 1: 300-50001
+- 8 Melati 2: 300-K0002
+- C24-08 Almas: 300-L0004
+- 12 Gunung Pulai 3: 300-L0019
+- B17-E7 One Medini: 300-S0012
+- D08-05 Season Larkin: 300-W0007
+- 14 Anggerik 6: 300-T0035
+- B08-13 Suria Mas: 300-T0034
+- B09-11 Suria Mas: 300-T0037
+- C10-14 Almas: 300-T0008
+- 22 Akasia 1: 300-T0022
+- 14-04 Ujana Executive: 300-U0001
+- C12-11 Almas: 300-Y0003
+- C12-09 Almas: 300-Y0004
+- C22-09 Almas: 300-T0013
+- C13-11 Almas: 300-A0007
+- C14-03 Meridin: 300-L0011
+- A30-05 Verando: 300-G0005
+- 2-30-C Sentral Suites: 300-C0033
+- 6 Pulai 12 Escadia: 300-K0009
+- 8 Pulai 12 Escadia: 300-K0010
+- 10 Pulai 12 Escadia: 300-K0011
+- C02-05 Larkin Residence: 300-H0012
+- A06-01 Neu Suites: 300-C0024
+- 20 Akasia 5 (Desaru office): 300-W0016
+- B21-07 The Pano: 300-N0003
+- A15-07 The Pano: 300-S0008
+- D19-12 Season Larkin: 300-T0001
+- D19-13 Season Larkin: 300-V0001
+- Blk 31 02-10 The Seeds: 300-S0007
+- 3 units: C03-17 / C02-17 / C02-19 Almas: 300-R0003
+- C22-14 Almas: 300-P0005
+- 17 Melati 1: 300-L0022
+- 21 Gunung Pulai 3: 300-20001
+- 9 Melati 8: 300-G0006
+- 71 Lavender 2: 300-70001
+- 13 Jalan Orkid 4: 300-O0011
+- 8 Gunung Panti 7: 300-T0010
+
+Left for Kelly:
+- Arete (B32-12 Paradiso): 300-T0033 – conflict
+- Hip Hip room rental (owner not stated in record) (A24-06 Paradiso, B07-09 Paradiso, B13-12 Paradiso, B22-09 Paradiso, B25-09 Paradiso, B25-12 Paradiso, B30-12 Paradiso): EXCLUDED – not loaded – not loaded
+- Caely (M) Sdn Bhd (B-01-06 Estana Court): 300-C0021 – conflict
+- Heng Mok Joo & Yeo Ler Keck (16 Jalan Akasia 4): NOT FOUND for Heng Mok Joo – not loaded
+- 3 Gunung Pulai 5 / 3 Gunung Pulai 6: 2 codes (300-L0032, 300-30003) for one Master Log unit – split the unit first
+
+## TNB accounts: 27 loaded, 5 left for Kelly
+- 2-30-C Sentral Suites: 210393722701 confirmed
+- 20 Akasia 5 (Desaru office): 220838119908 confirmed
+- 210106513510 23 Jati 10 Desaru: ignored
+- 210491458108 52 Eco Botani: ignored
+- 210491461310 52-01 Eco Botani: ignored
+- 210491465102 52-02 Eco Botani: ignored
+- 210562352710 55 Jalan Pulai Mutiara: ignored
+- 210172458710 77 Citrine Sunway: ignored
+- 220775878104 A03-06 Pulai View: ignored
+- 210048227210 A12-14 Meridin: ignored
+- 210046329200 A22-05 Meridin: ignored
+- 210237872609 A26-05 Paradiso Nuova: ignored
+- 210101134701 A35-03A Bora Residence: ignored
+- 210100205700 A37-12B Bora Residence: ignored
+- 210144020807 B-03-02 Hostel Jaya Putra 1/1: ignored
+- 210267181502 B13-09 Paradiso Nuova: ignored
+- 220601148301 B31-08 Paradiso Nuova: ignored
+- 220811398903 E07-03 Nusa Height: ignored
+- 220816090607 E11-12 Nusa Height: ignored
+- 210173323507 HOSTEL B03-11 Bandar Putra: ignored
+- 220772632002 Hostel A03-06: ignored
+- 210525058804 KSL Hostel: ignored
+- 210346590804 NO.23 Austin Heights 7/5: ignored
+- 210346594705 NO.25 Austin Heights 7/5: ignored
+- 210346598301 NO.25-01 Austin Heights 7/5: ignored
+- 220769937308 Office Nusa Bestari: ignored
+- 220824093200 Sungkai House: ignored
+
+Left for Kelly:
+- 210149843002 C15-07 Almas: Under Hip Hip TMS – unit missing from Master Log; track this TNB accou
+- 210151894902 C15-08 Almas: Under Hip Hip TMS – unit missing from Master Log; track this TNB accou
+- 210151901201 C15-09 Almas: Under Hip Hip TMS – unit missing from Master Log; track this TNB accou
+- 210184137706 C15-14 Almas: Under Hip Hip TMS – unit missing from Master Log; track this TNB accou
+- 210032999010 S30-03 One Tebrau: Under Hip Hip TMS – unit missing from Master Log; track this TNB accou
+
+## Units: 31 loaded, 50 left for Kelly
+- 6 Pulai 12 Escadia: whole unit
+- 8 Pulai 12 Escadia: whole unit
+- 10 Pulai 12 Escadia: whole unit
+- C02-05 Larkin Residence: room rental
+- C02-05 Larkin Residence: Not yet reviewed against its SOA – noted
+- A06-01 Neu Suites: whole unit
+- 20 Akasia 5 (Desaru office): whole unit
+- 20 Akasia 5 (Desaru office): Not yet reviewed against its SOA – noted
+- B21-07 The Pano: whole unit
+- A15-07 The Pano: whole unit
+- D19-12 Season Larkin: room rental
+- D19-13 Season Larkin: room rental
+- 3 units: C03-17 / C02-17 / C02-19 Almas: whole unit
+- C22-14 Almas: whole unit
+- 17 Melati 1: whole unit
+- 26 Melati 9: whole unit
+- 21 Gunung Pulai 3: whole unit
+- 9 Melati 8: whole unit
+- 16 Jalan Akasia 4: whole unit
+- 3 Gunung Pulai 5 / 3 Gunung Pulai 6: whole unit
+- 71 Lavender 2: whole unit
+- 13 Jalan Orkid 4: whole unit
+- 8 Gunung Panti 7: whole unit
+- B08-13 Suria Mas: Room 4 tenancy added (RM550); dates still unknown
+- A24-06 Paradiso: Room rental but no rooms or tenancies listed yet – noted
+- B07-09 Paradiso: Room rental but no rooms or tenancies listed yet – noted
+- B13-12 Paradiso: Room rental but no rooms or tenancies listed yet – noted
+- B22-09 Paradiso: Room rental but no rooms or tenancies listed yet – noted
+- B25-09 Paradiso: Room rental but no rooms or tenancies listed yet – noted
+- B25-12 Paradiso: Room rental but no rooms or tenancies listed yet – noted
+- B30-12 Paradiso: Room rental but no rooms or tenancies listed yet – noted
+
+Left for Kelly:
+- A03-03A Paradiso: No TNB account number matched
+- B18-10 Paradiso: No TNB account number matched
+- B34-11 Paradiso: No TNB account number matched
+- C24-07 Almas: No TNB account number matched
+- D03-01-07 Tiara Desaru: No TNB account number matched
+- 5 Gunung Panti 1: No TNB account number matched
+- C24-08 Almas: No TNB account number matched
+- 22 Akasia 1: No TNB account number matched
+- A06-01 Neu Suites: Not yet reviewed against its SOA
+- B-01-06 Estana Court: Room rental or whole unit? Not confirmed
+- B-01-06 Estana Court: No TNB account number matched
+- B-01-06 Estana Court: Not yet reviewed against its SOA
+- B21-07 The Pano: No TNB account number matched
+- B21-07 The Pano: Not yet reviewed against its SOA
+- A15-07 The Pano: No TNB account number matched
+- A15-07 The Pano: Not yet reviewed against its SOA
+- D19-12 Season Larkin: No TNB account number matched
+- D19-12 Season Larkin: Not yet reviewed against its SOA
+- D19-13 Season Larkin: No TNB account number matched
+- D19-13 Season Larkin: Not yet reviewed against its SOA
+- Blk 31 02-10 The Seeds: Room rental or whole unit? Not confirmed
+- Blk 31 02-10 The Seeds: No TNB account number matched
+- Blk 31 02-10 The Seeds: Not yet reviewed against its SOA
+- 3 units: C03-17 / C02-17 / C02-19 Almas: No TNB account number matched
+- 3 units: C03-17 / C02-17 / C02-19 Almas: Not yet reviewed against its SOA
+- C22-14 Almas: No TNB account number matched
+- C22-14 Almas: Not yet reviewed against its SOA
+- 17 Melati 1: No TNB account number matched
+- 17 Melati 1: Not yet reviewed against its SOA
+- 26 Melati 9: No TNB account number matched
+- 26 Melati 9: Not yet reviewed against its SOA
+- 21 Gunung Pulai 3: No TNB account number matched
+- 21 Gunung Pulai 3: Not yet reviewed against its SOA
+- 9 Melati 8: No TNB account number matched
+- 9 Melati 8: Not yet reviewed against its SOA
+- 16 Jalan Akasia 4: No TNB account number matched
+- 16 Jalan Akasia 4: Not yet reviewed against its SOA
+- 3 Gunung Pulai 5 / 3 Gunung Pulai 6: No TNB account number matched
+- 3 Gunung Pulai 5 / 3 Gunung Pulai 6: Not yet reviewed against its SOA
+- 71 Lavender 2: No TNB account number matched
+- 71 Lavender 2: Not yet reviewed against its SOA
+- 13 Jalan Orkid 4: No TNB account number matched
+- 13 Jalan Orkid 4: Not yet reviewed against its SOA
+- 8 Gunung Panti 7: No TNB account number matched
+- 8 Gunung Panti 7: Not yet reviewed against its SOA
+- B12-12 Paradiso: Room rental but no rooms or tenancies listed yet
+- B32-12 Paradiso: Room rental but no rooms or tenancies listed yet
+- B17-E7 One Medini: Room rental but no rooms or tenancies listed yet
+- D08-05 Season Larkin: Room rental but no rooms or tenancies listed yet
+- B09-11 Suria Mas: Room rental but no rooms or tenancies listed yet
+
+## Tenancies: 30 loaded, 56 left for Kelly
+- TY-B2010-01: running on after 2025-12-31 (holdover)
+- TY-B2708-01: running on after 2026-08-31 (holdover)
+- TY-ANG-R2-02: end date 2027-09-30
+- TY-ANG-R6-01: end date 2027-08-02
+- TY-B2409-R1-01: start date 2023-07-21 (approx.)
+- TY-B2409-R1-01: ended 2026-10-30, rolling since (holdover)
+- TY-B2409-R1-01: deposit RM1095
+- TY-B2409-R2-01: start date 2025-04-03 (approx.)
+- TY-B2409-R2-01: deposit RM1080
+- TY-B2409-R5-01: start date 2025-06-10 (approx.)
+- TY-B2409-R5-01: ended 2026-10-22, rolling since (holdover)
+- TY-B2912-R3-02: deposit RM980
+- TY-B2912-R4-01: start date 2022-04-01
+- TY-B2912-R4-01: ended 2024-03-31, rolling since (holdover)
+- TY-B2912-R4-01: deposit RM600
+- TY-B1808-01: running on after 2026-10-31 (holdover)
+- TY-B1809-01: running on after 2026-09-19 (holdover)
+- TY-B3409-01: running on after 2026-05-31 (holdover)
+- TY-B3410-01: running on after 2025-05-01 (holdover)
+- TY-52-01: running on after 2024-12-31 (holdover)
+- TY-56-01: running on after 2026-05-31 (holdover)
+- TY-A2112-01: running on after 2026-08-31 (holdover)
+- TY-1705-01: running on after 2026-01-12 (holdover)
+- TY-12-01: running on after 2026-01-31 (holdover)
+- TY-C1014-01: running on after 2023-04-29 (holdover)
+- TY-1404-01: running on after 2026-02-28 (holdover)
+- TY-C1211-01: running on after 2026-03-31 (holdover)
+- TY-C1209-01: running on after 2026-02-28 (holdover)
+- TY-C2209-01: running on after 2026-09-16 (holdover)
+- TY-C1403-01: running on after 2026-03-24 (holdover)
+
+Left for Kelly:
+- TY-ANG-R1-01: No end date
+- TY-ANG-R3-01: No end date
+- TY-B2409-R2-01: No end date
+- TY-B2409-R3-01: No end date
+- TY-B2409-R3-01: No deposit amount
+- TY-B2409-R4-01: No start date
+- TY-B2409-R4-01: No end date
+- TY-B2409-R4-01: No deposit amount
+- TY-B2912-R1-01: No start date
+- TY-B2912-R1-01: No end date
+- TY-B2912-R1-01: No deposit amount
+- TY-B2912-R2-01: No start date
+- TY-B2912-R2-01: No end date
+- TY-B2912-R2-01: No deposit amount
+- TY-B2912-R3-02: No end date
+- TY-B2912-R5-01: No end date
+- TY-A0303A-01: No deposit amount
+- TY-A3203-01: Ended 30/08/2026: renewed or ending?
+- TY-A3203-01: No deposit amount
+- TY-B2911-01: Ended 31/12/2026: renewed or ending?
+- TY-B3011-01: No start date
+- TY-B3011-01: No end date
+- TY-B3011-01: No deposit amount
+- TY-B3409-01: No deposit amount
+- TY-B3411-01: No agreed rent
+- TY-B3411-01: No deposit amount
+- TY-50-01: Ended 31/12/2026: renewed or ending?
+- TY-50-01: No agreed rent
+- TY-50-01: No deposit amount
+- TY-52-01: No deposit amount
+- TY-S3005-01: No start date
+- TY-S3005-01: No end date
+- TY-S3005-01: No deposit amount
+- TY-A1904-01: No deposit amount
+- TY-A2814-01: Ended 25/11/2026: renewed or ending?
+- TY-A2814-01: No deposit amount
+- TY-A2112-01: No deposit amount
+- TY-D030107-01: Ended 23/12/2026: renewed or ending?
+- TY-D030107-01: No deposit amount
+- TY-C1408-01: No deposit amount
+- TY-C2409-01: No start date
+- TY-C2409-01: No end date
+- TY-C2409-01: No deposit amount
+- TY-C2508-01: Ended 21/11/2026: renewed or ending?
+- TY-5-01: No deposit amount
+- TY-8-01: No deposit amount
+- TY-12-01: No deposit amount
+- TY-22-01: No deposit amount
+- TY-C1209-01: No deposit amount
+- TY-C2209-01: No deposit amount
+- TY-C1311-01: Ended 12/10/2026: renewed or ending?
+- TY-A3005-01: Ended 17/08/2026: renewed or ending?
+- TY-230C-01: No start date
+- TY-230C-01: No end date
+- TY-230C-01: No agreed rent
+- TY-230C-01: No deposit amount
+
+## Payers: 41 loaded, 0 left for Kelly
+- SHOBANA A/P SELVAM → B17-E7 One Medini Room 5
+- NURUL SYAFIQAH BINTI SUHA → 22 Akasia 1
+- GOPI A/L PARANTHAMAN → 17-05 Raffles Suites
+- ANG WEI LUNG [IWK] → S30-05 One Tebrau
+- ANG WEI LUNG → S30-05 One Tebrau
+- AKAUN NO. 2 - BAYARAN SIP PRIHATIN → PERKESO SIP Prihatin wage subsidy
+- DINESH A/L VIJAYAKUMAR → B24-09 Paradiso Room 4
+- NURUL HANNA ATIKAH BINTI → B17-E7 One Medini Room 3
+- RASHPAL SINGH CHAIL A/L → B12-12 Paradiso Room 3
+- SIVABALAN AL KANNADASON → B34-10 Paradiso
+- LYSA SIGNATURE [DEPO] → B27-08 Paradiso
+- LYSA SIGNATURE → B27-08 Paradiso
+- SABRINA LEE KIM YIN → Blk 31 02-10 The Seeds
+- LYANA BEAUTY BOUTIQUE [56PULAI5] → 56 Pulai 5 Escadia
+- LYANA BEAUTY BOUTIQUE [D30107] → D03-01-07 Tiara Desaru
+- LLM TYRE SERVICE → B25-09 Paradiso Room 2
+- WELFIELD SERVICES SDN. BHD. → 12 Gunung Pulai 3
+- PIONEER ENGINEERING SDN. → 52 Pulai 5 Escadia
+- FRASER PLACE PUTERI HARBO → B34-12 Paradiso
+- BUREAU VERITAS (M) → DUR C-11-05 (new tenancy; owner Heng Wei Kit)
+- ALPHA HOME MANAGEMEN → C12-11 Almas
+- DANVIR MUNSWAR A/L RAJAN → 14 Anggerik 6 Room 6
+- NEVINA A/P RAVICHANDRAN → B17-E7 One Medini Master Room
+- MUHAMMED AMIRUDDIN BIN AM → B20-10 Paradiso
+- MOHD AMRI BIN JOHARI → A32-03 Paradiso
+- DEEVANRAJ A/L DHARMALINGA → B29-12 Paradiso Room 2
+- SYAZANA BINTI MD SAHARI → D08-05 Season Larkin Room 1
+- ASYRAF SHAHZWAN BIN MUHAM → B12-12 Paradiso Room 4
+- VEDYAH CHALENI A/P NAGESW → B12-12 Paradiso Room 5
+- VIKNESHWARAN A/L KANNATH → B12-12 Paradiso Room 1
+- MURUGESU A/L VELOO → D08-05 Season Larkin Room 3
+- GLOBAL TECHNICAL SOLUTIO → 30 Pulai 5 (new tenancy; owner Tai Siew Ping)
+- HADI BIN ROSLAN → 14-04 Ujana Executive
+- GOH HAN SEONG → 7 Flora 9 (owner Goh Han Seong)
+- TEE SHY LEE/TAN CHIN HOW → 23 Dahlia 4 (owners Tee Shy Lee & Tan Chin How)
+- SITI NAZIRAH BINTI ABDULL → 7 Gunung Panti 8 (owner Siti Nazirah)
+- BIY HOME STORE (KOTA TING → 11 Gunung Panti 16 (owner BIY Home Store)
+- TAI SIEW PING → 30 Pulai 5 (owner Tai Siew Ping)
+- BADAN PENGURUSAN BERSAMA [LEVEL 18] → Paradiso JMB Level 18 instalment (several units)
+- BADAN PENGURUSAN BERSAMA [LEVEL 34] → Paradiso JMB Level 34 instalment (several units)
+- TANRADIO.COM ELECTRICAL S [33 ORKID 5] → 33 Orkid 5 (ceiling fan)
