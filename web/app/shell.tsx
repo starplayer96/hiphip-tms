@@ -9,6 +9,7 @@ export function Shell({ staff, title, actions, children }: { staff: Staff; title
         <nav className="nav">
           <Link href="/">Today</Link>
           <Link href="/units">Units and tenancies</Link>
+          <Link href="/deposits">Deposits and renewals</Link>
           <Link href="/bank">Bank lines</Link>
           <Link href="/receipts">Receipts and arrears</Link>
           <Link href="/statements">Owner statements</Link>
