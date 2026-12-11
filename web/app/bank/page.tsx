@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { requireRole, ACCOUNTING } from '@/lib/supabase/server';
 import { Shell, Flash } from '../shell';
 import { Upload } from './upload';
+import { TnbUpload } from './tnb-upload';
 import { tick, tickAll, setLine } from './actions';
 import { rm, ddmmyy } from '@/lib/format';
 
@@ -19,12 +20,13 @@ export default async function Bank({ searchParams }: { searchParams: Promise<Q> 
   let lines = db.from('v_bank_queue').select('*').eq('status', TABS[tab]).order('txn_date').order('id').limit(300);
   if (q.m) lines = lines.gte('txn_date', q.m + '-01').lt('txn_date', nextMonth(q.m));
   const countOf = (status: string) => db.from('bank_line').select('id', { count: 'exact', head: true }).eq('status', status);
-  const [{ data: rows }, cAtt, cTick, cPosted, { data: cats }, { data: units }, { data: tens }] = await Promise.all([
+  const [{ data: rows }, cAtt, cTick, cPosted, { data: cats }, { data: units }, { data: tens }, { data: lastTnb }] = await Promise.all([
     lines,
     countOf(TABS.attention), countOf(TABS.tick), countOf(TABS.posted),
     db.from('category').select('code, name, direction, owner_side').order('name'),
     db.from('unit').select('id, code').eq('managed', true).order('code'),
     db.from('tenancy').select('id, room:room_id(label, unit:unit_id(code))').order('id'),
+    db.from('tnb_snapshot').select('taken_on').order('taken_on', { ascending: false }).limit(1).maybeSingle(),
   ]);
   // Exact counts straight from the database (not limited to the first 1,000 lines), read fresh on every visit.
   const counts: Record<string, number> = { [TABS.attention]: cAtt.count ?? 0, [TABS.tick]: cTick.count ?? 0, [TABS.posted]: cPosted.count ?? 0 };
@@ -36,6 +38,7 @@ export default async function Bank({ searchParams }: { searchParams: Promise<Q> 
     <Shell staff={staff} title="Bank lines">
       <Flash ok={q.ok} err={q.err} />
       {canPost && <Upload />}
+      {canPost && <TnbUpload last={(lastTnb as { taken_on: string } | null)?.taken_on ?? null} />}
       <div className="tabs">
         {(Object.keys(TABS) as (keyof typeof TABS)[]).map(k => (
           <Link key={k} href={`/bank?s=${k}${q.m ? '&m=' + q.m : ''}`} className={k === tab ? 'on' : ''}>{TABS[k]} ({n(TABS[k])})</Link>
