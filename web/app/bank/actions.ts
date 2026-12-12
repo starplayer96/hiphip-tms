@@ -59,3 +59,12 @@ export async function importTnbList(takenOn: string, rows: { account: string; ni
   const r = (data as { saved: number; matched: number }[])[0];
   return { ok: `${r.saved} TNB accounts saved for ${takenOn.split('-').reverse().join('/')}. ${r.matched} TNB bank line${r.matched === 1 ? '' : 's'} matched to a unit.` };
 }
+
+/** Undo a ticked line (open months only). The numbers it made are kept as cancelled, never reused. */
+export async function undoLine(form: FormData) {
+  const { db, staff } = await requireRole(ACCOUNTING);
+  const q = String(form.get('q') || '');
+  const { data, error } = await db.rpc('undo_bank_line', { p_line: Number(form.get('id')), p_reason: String(form.get('reason') || ''), p_by: staff.email });
+  revalidatePath('/bank');
+  back(q.replace(/(^|&)undo=\d+/, ''), error ? { err: error.message } : { ok: String(data) });
+}

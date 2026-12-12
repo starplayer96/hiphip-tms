@@ -3,15 +3,15 @@ import { requireStaff } from '@/lib/supabase/server';
 import { Shell, Flash } from '../shell';
 import { addUnit } from './actions';
 
-type Q = { q?: string; ok?: string; err?: string };
+type Q = { q?: string; all?: string; ok?: string; err?: string };
 
 export default async function Units({ searchParams }: { searchParams: Promise<Q> }) {
   const q = await searchParams;
   const { db, staff } = await requireStaff();
   const [{ data: units }, { data: projects }, { data: owners }, { data: rooms }, { data: tenancies }] = await Promise.all([
-    db.from('unit').select('id, code, managed, excluded_reason, is_room_rental, sql_code, project:project_id(name), owner:owner_id(display_name)').order('code'),
+    db.from('unit').select('id, code, managed, archived_on, excluded_reason, is_room_rental, sql_code, project:project_id(name), owner:owner_id(display_name)').order('code'),
     db.from('project').select('id, name').order('name'),
-    db.from('owner').select('id, display_name').order('display_name'),
+    db.from('owner').select('id, display_name').eq('active', true).order('display_name'),
     db.from('room').select('id, unit_id'),
     db.from('tenancy').select('id, room_id, end_date, holdover_since, actual_move_out'),
   ]);
@@ -20,7 +20,8 @@ export default async function Units({ searchParams }: { searchParams: Promise<Q>
   const roomUnit = new Map((rooms ?? []).map(r => [r.id, r.unit_id]));
   const count = (uid: number, list: { room_id: number }[]) => list.filter(t => roomUnit.get(t.room_id) === uid).length;
   const term = (q.q ?? '').toLowerCase();
-  const list = ((units ?? []) as any[]).filter(u => !term || `${u.code} ${u.owner?.display_name ?? ''} ${u.project?.name ?? ''}`.toLowerCase().includes(term));
+  const removed = ((units ?? []) as any[]).filter(u => u.archived_on).length;
+  const list = ((units ?? []) as any[]).filter(u => (q.all || !u.archived_on)).filter(u => !term || `${u.code} ${u.owner?.display_name ?? ''} ${u.project?.name ?? ''}`.toLowerCase().includes(term));
 
   return (
     <Shell staff={staff} title="Units and tenancies">
@@ -54,6 +55,7 @@ export default async function Units({ searchParams }: { searchParams: Promise<Q>
       )}
       <form className="row" style={{ marginBottom: 12 }}>
         <input name="q" defaultValue={q.q} placeholder="Search unit, owner or project" style={{ flex: 1, maxWidth: 360 }} />
+        <label className="row" style={{ gap: 6 }}><input type="checkbox" name="all" value="1" defaultChecked={!!q.all} style={{ minHeight: 0 }} /> Show removed units ({removed})</label>
         <button className="btn">Search</button>
       </form>
       <div className="card">
@@ -68,7 +70,7 @@ export default async function Units({ searchParams }: { searchParams: Promise<Q>
               <td className="n">{(rooms ?? []).filter(r => r.unit_id === u.id).length}</td>
               <td className="n">{count(u.id, running)}</td>
               <td>{u.sql_code ?? <span className="tag warn">missing</span>}</td>
-              <td>{!u.managed && <span className="tag" title={u.excluded_reason ?? ''}>no TMS</span>}</td>
+              <td>{u.archived_on ? <span className="tag" title={u.excluded_reason ?? ''}>removed</span> : !u.managed && <span className="tag" title={u.excluded_reason ?? ''}>no TMS</span>}</td>
             </tr>))}
             {!list.length && <tr><td colSpan={8} className="mute">No units found.</td></tr>}</tbody>
         </table>

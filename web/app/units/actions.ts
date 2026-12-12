@@ -1,7 +1,7 @@
 'use server';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
-import { requireStaff } from '@/lib/supabase/server';
+import { requireStaff, requireRole, ACCOUNTING } from '@/lib/supabase/server';
 
 const s = (f: FormData, k: string) => String(f.get(k) ?? '').trim();
 const opt = (f: FormData, k: string) => s(f, k) || null;
@@ -175,6 +175,15 @@ export async function editTenancy(form: FormData) {
     end_date: end, agreement_url: opt(form, 'agreement_url'), notes: opt(form, 'notes'),
     reminders_paused: !!form.get('reminders_paused'), reminder_pause_note: opt(form, 'reminder_pause_note'),
   };
+  // still staying after the agreement ended: rent keeps being due until a move-out date is entered
+  if (form.has('holdover_shown')) {
+    const { data: cur } = await db.from('tenancy').select('holdover_since').eq('id', id).single();
+    if (!form.get('holdover')) change.holdover_since = null;
+    else if (!cur?.holdover_since) {
+      const d = end ? new Date(end + 'T00:00:00Z') : new Date(); d.setUTCDate(d.getUTCDate() + (end ? 1 : 0));
+      change.holdover_since = d.toISOString().slice(0, 10);
+    }
+  }
   if (staff.role === 'admin') {
     const rent = num(form, 'agreed_rent');
     if (rent !== null) change.agreed_rent = rent;
@@ -192,4 +201,102 @@ export async function editTenancy(form: FormData) {
   }
   revalidatePath(path);
   go(path, { ok: `${id} saved.` });
+}
+
+/** Edit a unit's details. A new TMS % starts from a date (the old rate stays for earlier months). */
+export async function editUnit(form: FormData) {
+  const unitId = Number(s(form, 'unit_id'));
+  const path = `/units/${unitId}`;
+  const { db, staff } = await adminOnly(path);
+  const room = s(form, 'is_room_rental');
+  const { error } = await db.from('unit').update({
+    code: s(form, 'code') || undefined, project_id: num(form, 'project_id'), owner_id: num(form, 'owner_id') ?? undefined,
+    sql_code: opt(form, 'sql_code')?.toUpperCase() ?? null, rent_code: opt(form, 'rent_code')?.toUpperCase() ?? null,
+    is_room_rental: room === '' ? null : room === 'yes',
+    tnb_account: opt(form, 'tnb_account'), iwk_account: opt(form, 'iwk_account'), water_account: opt(form, 'water_account'),
+    drive_folder_url: opt(form, 'drive_folder_url'), notes: opt(form, 'notes'),
+  }).eq('id', unitId);
+  if (error) go(path, { err: error.message.includes('unique') ? `That code or utility account is already used by another unit. (${error.message})` : error.message });
+  const rate = num(form, 'tms_rate');
+  if (rate !== null && s(form, 'tms_from')) {
+    const { error: e2 } = await db.from('tms_rule').upsert({
+      unit_id: unitId, effective_from: s(form, 'tms_from'), rate: rate / 100, cap: num(form, 'tms_cap'),
+      reason: s(form, 'tms_reason') || `Changed to ${rate}% in the app`, set_by: staff.email,
+    }, { onConflict: 'unit_id,effective_from' });
+    if (e2) go(path, { err: `TMS: ${e2.message}` });
+  }
+  revalidatePath(path); revalidatePath('/units');
+  go(path, { ok: 'Unit saved.' });
+}
+
+/** Unit leaves Hip Hip TMS: no more TMS from now on, hidden from the lists. History stays. Can be undone. */
+export async function removeFromTms(form: FormData) {
+  const unitId = Number(s(form, 'unit_id'));
+  const path = `/units/${unitId}`;
+  const { db } = await adminOnly(path);
+  const reason = s(form, 'reason');
+  if (!reason) go(path, { err: 'Give the reason, e.g. owner took the unit back on 31/12/2026.' });
+  const back = !!form.get('restore');
+  const { error } = await db.from('unit').update(back
+    ? { managed: true, excluded_reason: null, archived_on: null }
+    : { managed: false, excluded_reason: reason, archived_on: s(form, 'on') || new Date().toISOString().slice(0, 10) }).eq('id', unitId);
+  if (error) go(path, { err: error.message });
+  revalidatePath(path); revalidatePath('/units');
+  go(path, { ok: back ? 'Unit is back under Hip Hip TMS.' : 'Unit removed from TMS. It keeps its history and is hidden from the unit list (tick "Show removed units" to see it).' });
+}
+
+/** Delete a unit that was added by mistake (only when nothing was ever recorded on it). */
+export async function deleteUnit(form: FormData) {
+  const unitId = Number(s(form, 'unit_id'));
+  const { db } = await adminOnly(`/units/${unitId}`);
+  const { error } = await db.rpc('delete_unit', { p_unit: unitId });
+  if (error) go(`/units/${unitId}`, { err: error.message });
+  revalidatePath('/units');
+  go('/units', { ok: 'Unit deleted.' });
+}
+
+/** Owner details. Bank and IC are private (admin only, never on statements). */
+export async function editOwner(form: FormData) {
+  const ownerId = Number(s(form, 'owner_id'));
+  const path = s(form, 'back') || '/owners';
+  const { db } = await adminOnly(path);
+  const { error } = await db.from('owner').update({
+    display_name: s(form, 'display_name') || undefined, legal_name: s(form, 'legal_name') || undefined,
+    email: opt(form, 'email'), sql_code: opt(form, 'sql_code')?.toUpperCase() ?? null, notes: opt(form, 'notes'),
+  }).eq('id', ownerId);
+  if (error) go(path, { err: error.message });
+  if (form.has('bank_name')) {
+    const { error: e2 } = await db.from('owner_private').upsert({ owner_id: ownerId, bank_name: opt(form, 'bank_name'), bank_account: opt(form, 'bank_account'), ic_or_reg_no: opt(form, 'ic_or_reg_no') });
+    if (e2) go(path, { err: `Private details: ${e2.message}` });
+  }
+  revalidatePath(path);
+  go(path, { ok: 'Owner saved.' });
+}
+
+/** Owner no longer with Hip Hip: archive (history kept), or delete if they have no units at all. */
+export async function archiveOwner(form: FormData) {
+  const ownerId = Number(s(form, 'owner_id'));
+  const { db } = await adminOnly('/owners');
+  const what = s(form, 'what');
+  if (what === 'delete') {
+    const { error } = await db.rpc('delete_owner', { p_owner: ownerId });
+    if (error) go('/owners', { err: error.message });
+    revalidatePath('/owners'); go('/owners', { ok: 'Owner deleted.' });
+  }
+  const active = what === 'restore';
+  const { error } = await db.from('owner').update({ active, archived_on: active ? null : new Date().toISOString().slice(0, 10) }).eq('id', ownerId);
+  if (error) go('/owners', { err: error.message });
+  revalidatePath('/owners');
+  go('/owners', { ok: active ? 'Owner restored.' : 'Owner archived. Their history stays; they are hidden from the list.' });
+}
+
+/** Credit note: give back all or part of a charge to the owner, dated this month. */
+export async function creditNote(form: FormData) {
+  const unitId = Number(s(form, 'unit_id'));
+  const path = `/units/${unitId}`;
+  const { db, staff } = await requireRole(ACCOUNTING);
+  const { data, error } = await db.rpc('credit_note', { p_charge: Number(s(form, 'charge_id')), p_amount: num(form, 'amount'), p_reason: s(form, 'reason'), p_by: staff.email });
+  if (error) go(path, { err: error.message });
+  revalidatePath(path);
+  go(path, { ok: `Credit note ${data} made. It shows on this month's owner statement as money back to the owner.` });
 }
