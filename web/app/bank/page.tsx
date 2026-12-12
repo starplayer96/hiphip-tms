@@ -3,24 +3,36 @@ import { requireRole, ACCOUNTING } from '@/lib/supabase/server';
 import { Shell, Flash } from '../shell';
 import { Upload } from './upload';
 import { TnbUpload } from './tnb-upload';
-import { tick, tickAll, setLine } from './actions';
+import { tick, tickAll, setLine, undoLine } from './actions';
 import { rm, ddmmyy } from '@/lib/format';
 
 export const dynamic = 'force-dynamic';
 
 const TABS = { attention: 'Needs attention', tick: 'Waiting for tick', posted: 'Posted' } as const;
-type Q = { s?: keyof typeof TABS; m?: string; edit?: string; ok?: string; err?: string };
+type Q = { s?: keyof typeof TABS; m?: string; f?: string; t?: string; k?: string; p?: string; edit?: string; undo?: string; ok?: string; err?: string };
+const PER_PAGE = 100;
 
 export default async function Bank({ searchParams }: { searchParams: Promise<Q> }) {
   const q = await searchParams;
   const { db, staff } = await requireRole(ACCOUNTING);
   const tab = q.s && q.s in TABS ? q.s : 'attention';
-  const qs = new URLSearchParams({ s: tab, ...(q.m ? { m: q.m } : {}) }).toString();
+  const keep: Record<string, string> = { s: tab };
+  for (const k of ['m', 'f', 't', 'k'] as const) if (q[k]) keep[k] = String(q[k]);
+  const page = Math.max(1, Number(q.p) || 1);
+  const qs = new URLSearchParams({ ...keep, ...(page > 1 ? { p: String(page) } : {}) }).toString();
+  const link = (extra: Record<string, string>) => '/bank?' + new URLSearchParams({ ...keep, ...extra }).toString();
 
-  let lines = db.from('v_bank_queue').select('*').eq('status', TABS[tab]).order('txn_date').order('id').limit(300);
+  // Search: words in the description, reference, payer, unit, tenancy, document number, note, or the amount (e.g. 1500 or 1500.00)
+  const words = (q.k ?? '').toLowerCase().replace(/[,%_]/g, ' ').split(/\s+/).filter(Boolean);
+  let lines = db.from('v_bank_queue').select('*', { count: 'exact' }).eq('status', TABS[tab]);
   if (q.m) lines = lines.gte('txn_date', q.m + '-01').lt('txn_date', nextMonth(q.m));
+  if (q.f) lines = lines.gte('txn_date', q.f);
+  if (q.t) lines = lines.lte('txn_date', q.t);
+  for (const w of words) lines = lines.ilike('search_text', `%${w}%`);
+  lines = (tab === 'posted' ? lines.order('txn_date', { ascending: false }).order('id', { ascending: false }) : lines.order('txn_date').order('id'))
+    .range((page - 1) * PER_PAGE, page * PER_PAGE - 1);
   const countOf = (status: string) => db.from('bank_line').select('id', { count: 'exact', head: true }).eq('status', status);
-  const [{ data: rows }, cAtt, cTick, cPosted, { data: cats }, { data: units }, { data: tens }, { data: lastTnb }] = await Promise.all([
+  const [{ data: rows, count: found }, cAtt, cTick, cPosted, { data: cats }, { data: units }, { data: tens }, { data: lastTnb }] = await Promise.all([
     lines,
     countOf(TABS.attention), countOf(TABS.tick), countOf(TABS.posted),
     db.from('category').select('code, name, direction, owner_side').order('name'),
@@ -41,14 +53,18 @@ export default async function Bank({ searchParams }: { searchParams: Promise<Q> 
       {canPost && <TnbUpload last={(lastTnb as { taken_on: string } | null)?.taken_on ?? null} />}
       <div className="tabs">
         {(Object.keys(TABS) as (keyof typeof TABS)[]).map(k => (
-          <Link key={k} href={`/bank?s=${k}${q.m ? '&m=' + q.m : ''}`} className={k === tab ? 'on' : ''}>{TABS[k]} ({n(TABS[k])})</Link>
+          <Link key={k} href={'/bank?' + new URLSearchParams({ ...keep, s: k }).toString()} className={k === tab ? 'on' : ''}>{TABS[k]} ({n(TABS[k])})</Link>
         ))}
-        <form className="row" style={{ marginLeft: 'auto' }}>
-          <input type="hidden" name="s" value={tab} />
-          <input type="month" name="m" defaultValue={q.m} aria-label="Month" />
-          <button className="btn sm">Filter</button>
-        </form>
       </div>
+      <form className="row" style={{ marginBottom: 12 }}>
+        <input type="hidden" name="s" value={tab} />
+        <input name="k" defaultValue={q.k} placeholder="Search: name, reference, unit, OR/PV number or amount" style={{ flex: 1, minWidth: 260 }} aria-label="Search" />
+        <label className="row" style={{ gap: 4 }}>Month<input type="month" name="m" defaultValue={q.m} aria-label="Month" /></label>
+        <label className="row" style={{ gap: 4 }}>or from<input type="date" name="f" defaultValue={q.f} aria-label="From" /></label>
+        <label className="row" style={{ gap: 4 }}>to<input type="date" name="t" defaultValue={q.t} aria-label="To" /></label>
+        <button className="btn sm">Search</button>
+        {(q.k || q.m || q.f || q.t) && <Link className="btn sm" href={`/bank?s=${tab}`}>Clear</Link>}
+      </form>
       <datalist id="tenancies">
         {(tens ?? []).map((t: any) => <option key={t.id} value={t.id}>{t.room?.unit?.code} · {t.room?.label}</option>)}
       </datalist>
@@ -60,6 +76,7 @@ export default async function Bank({ searchParams }: { searchParams: Promise<Q> 
             <button className="btn pri sm">Tick all {rows!.length} shown</button>
           </form>
         )}
+        <div className="mute" style={{ marginBottom: 8, fontSize: 13 }}>{found ?? 0} line{found === 1 ? '' : 's'} found{(found ?? 0) > PER_PAGE && <>, showing {(page - 1) * PER_PAGE + 1} to {Math.min(page * PER_PAGE, found ?? 0)}</>}.</div>
         <table>
           <thead><tr><th>Date</th><th>Description</th><th className="n">In</th><th className="n">Out</th><th>{tab === 'posted' ? 'Posted as' : 'Suggestion / reason'}</th><th></th></tr></thead>
           <tbody>
@@ -101,12 +118,28 @@ export default async function Bank({ searchParams }: { searchParams: Promise<Q> 
                   )}{' '}
                   {canPost && r.status !== 'Posted' && <Link className="btn sm" href={`/bank?${qs}&edit=${r.id}`}>Change</Link>}{' '}
                   {canPost && r.status !== 'Posted' && r.direction === 'IN' && <Link className="btn sm" href={`/bank/split/${r.id}`}>Split</Link>}
+                  {canPost && r.status === 'Posted' && String(q.undo) !== String(r.id) && <Link className="btn sm" href={`/bank?${qs}&undo=${r.id}`}>Undo</Link>}
+                  {canPost && r.status === 'Posted' && String(q.undo) === String(r.id) && (
+                    <form action={undoLine} className="row" style={{ maxWidth: 320 }}>
+                      <input type="hidden" name="id" value={r.id} /><input type="hidden" name="q" value={qs} />
+                      <input name="reason" required placeholder="Why? e.g. wrong unit" aria-label="Reason for undo" />
+                      <button className="btn sm">Confirm undo</button>
+                      <span className="mute" style={{ fontSize: 12 }}>Cancels {r.posted_doc ?? 'the posting'} (number kept, not reused). Open months only; for a closed month use a credit note.</span>
+                    </form>
+                  )}
                 </td>
               </tr>
             ))}
             {!rows?.length && <tr><td colSpan={6} className="mute">Nothing here.</td></tr>}
           </tbody>
         </table>
+        {(found ?? 0) > PER_PAGE && (
+          <div className="row" style={{ marginTop: 10 }}>
+            {page > 1 && <Link className="btn sm" href={link({ p: String(page - 1) })}>← Previous</Link>}
+            <span className="mute">Page {page} of {Math.ceil((found ?? 0) / PER_PAGE)}</span>
+            {page * PER_PAGE < (found ?? 0) && <Link className="btn sm" href={link({ p: String(page + 1) })}>Next →</Link>}
+          </div>
+        )}
       </div>
     </Shell>
   );

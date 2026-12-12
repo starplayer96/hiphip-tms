@@ -3,7 +3,7 @@ import { currentView, type Staff } from '@/lib/supabase/server';
 
 const MENU = {
   cs: [['/', 'Today'], ['/arrears', 'Rent follow-up'], ['/deposits', 'Deposits and renewals'], ['/repairs', 'Repairs'], ['/units', 'Units and tenancies']],
-  accounts: [['/', 'Today'], ['/units', 'Units and tenancies'], ['/deposits', 'Deposits and renewals'], ['/repairs', 'Repairs'], ['/bank', 'Bank lines'],
+  accounts: [['/', 'Today'], ['/units', 'Units and tenancies'], ['/owners', 'Owners'], ['/deposits', 'Deposits and renewals'], ['/repairs', 'Repairs'], ['/bank', 'Bank lines'],
              ['/receipts', 'Receipts and arrears'], ['/statements', 'Owner statements'], ['/month-end', 'Month-end']],
 } as const;
 
